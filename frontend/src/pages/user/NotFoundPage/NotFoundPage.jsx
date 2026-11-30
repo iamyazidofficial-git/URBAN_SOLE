@@ -1,6 +1,7 @@
 import React from 'react';
 import './NotFoundPage.css';
 import Navbar from '../../../partials/navbar/navbar';
+import UserFooter from '../../../partials/UserFooter/UserFooter';
 
 const NotFoundPage = ({ onBackToHome }) => {
   const handleHomeClick = (e) => {
@@ -11,6 +12,7 @@ const NotFoundPage = ({ onBackToHome }) => {
   };
 
   return (
+    <>
     <main className="not-found-container">
           <Navbar/>
       <div className="not-found-content">
@@ -30,6 +32,8 @@ const NotFoundPage = ({ onBackToHome }) => {
         </a>
       </div>
     </main>
+    <UserFooter/>
+    </>
   );
 };
 

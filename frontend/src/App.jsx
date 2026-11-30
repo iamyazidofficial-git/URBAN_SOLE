@@ -28,7 +28,9 @@ import PaymentFailed from "./pages/user/PaymentFailed/PaymentFailed";
 import Reviews from "./pages/user/Reviews/Reviews";
 import Referrals from "./pages/user/Referrals/Referrals"
 import About from "./pages/user/About/About"
+import Explore from "./pages/user/Explore/Explore"
 import NotFoundPage from "./pages/user/NotFoundPage/NotFoundPage"
+
 /****************************ADMIN SIDE********************************/
 
 import AdminProtectedRoute from "./ProtectedRoute/AdminProtectedRoute"
@@ -76,6 +78,7 @@ function App() {
       <Route path="/user/reviews" element={<Reviews/>}/>
       <Route path="/user/referrals" element={<UserProtectedRoute><Referrals/></UserProtectedRoute>}/>
       <Route path="/user/about" element={<About/>}/>
+      <Route path="/user/explore" element={<Explore/>}/>
       <Route path="/notfoundpage" element={<NotFoundPage/>}/>
   
      <Route path="/admin/login" element={<AdminLogin/>}/>

@@ -46,9 +46,9 @@ const AdminSidebar = () => {
       <aside className="sidebar-container">
         {/* Profile Section */}
         <div className="sidebar-profile">
-          <div className="profile-avatar">AH</div>
+          <div className="profile-avatar">A</div>
           <div className="profile-info">
-            <h3 className="profile-name">Alex Hartman</h3>
+            <h3 className="profile-name">Admin</h3>
             <p className="profile-email">admin@urbansole.com</p>
           </div>
         </div>

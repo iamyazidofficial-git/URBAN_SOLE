@@ -6,6 +6,7 @@ import axiosInstance from "../../../utils/axiosInstance";
 import "./Address.css";
 import Navbar from "../../../partials/navbar/navbar";
 import Loader from "../../../partials/Loader/Loader";
+import UserFooter from "../../../partials/UserFooter/UserFooter";
 
 //*****************************VALIDATER***********************************/
 
@@ -689,6 +690,7 @@ const AddressFormFields = ({register,errors,watch,setValue,places = [],pinLoadin
           </div>
         )}
       </div>
+      <UserFooter/>
     </>
   );
 }

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import Navbar from "../../../partials/navbar/navbar";
 import axiosInstance from "../../../utils/axiosInstance";
 import Loader from "../../../partials/Loader/Loader";
+import UserFooter from "../../../partials/UserFooter/UserFooter";
 
 const EyeIcon = () => (
   <svg
@@ -229,6 +230,7 @@ export default function ChangePassword() {
           </button>
         </form>
       </div>
+      <UserFooter/>
     </>
   );
 }

@@ -129,6 +129,10 @@ const changePasswordService = async (userId, currentPassword, newPassword) => {
     throw new Error("User not found")
   }
 
+  if(existingUser.googleId!=null){
+    throw new Error("Invalid User")
+  }
+
   const checkPassword = await bcrypt.compare(
     currentPassword,
     existingUser.password

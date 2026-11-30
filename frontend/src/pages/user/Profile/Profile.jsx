@@ -9,6 +9,7 @@ import axiosInstance from "../../../utils/axiosInstance";
 import Loader from "../../../partials/Loader/Loader";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import UserFooter from "../../../partials/UserFooter/UserFooter";
 
 //*****************************MAIN***********************************/
 
@@ -462,6 +463,7 @@ const Profile = () => {
           </div>
         </div>
       )}
+      <UserFooter/>
     </>
   );
 };

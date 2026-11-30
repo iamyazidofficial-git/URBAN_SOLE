@@ -39,6 +39,7 @@ const AddressFormFields = ({
           <input
             type="text"
             placeholder="Full Name"
+            maxLength={25}
             {...register("fullName", {
               required: "Name is required",
               validate: {
@@ -155,7 +156,7 @@ const AddressFormFields = ({
           <input
             type="text"
             placeholder="Street Address"
-            maxLength={50}
+            maxLength={25}
             {...register("streetAddress")}
           />
         </div>

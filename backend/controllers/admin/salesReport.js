@@ -53,23 +53,17 @@ const sumOrderItems = (order) => {
 
 const getOrderDiscount = (order) => {
   return (
-    Number(order?.couponDiscount) ||
-    Number(order?.discountAmount) ||
-    Number(order?.coupon?.discountAmount) ||
-    Number(order?.discount) ||
+    order?.pricing?.discount ||
     0
   );
 };
 
 const getCouponDeduction = (order) => {
   const hasCoupon = Boolean(
-    order?.couponCode ||
-      order?.coupon?.code ||
-      order?.coupon ||
-      Number(order?.couponDiscount) > 0
+    order?.pricing?.discount
   );
   if (!hasCoupon) return 0;
-  return Number(order?.couponDiscount) || Number(order?.discountAmount) || 0;
+  return Number(order?.pricing?.discount) || 0;
 };
 
 const formatCurrency = (val) => {

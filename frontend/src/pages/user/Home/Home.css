@@ -124,6 +124,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   height: 550px;
+  margin-bottom:30px;
 }
 
 .us-cat-card {

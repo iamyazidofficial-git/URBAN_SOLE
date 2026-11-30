@@ -7,6 +7,7 @@ import { signIn } from "../../../redux/slices/authSlice";
 import Navbar from "../../../partials/navbar/navbar";
 import axiosInstance from "../../../utils/axiosInstance";
 import { Loader } from "lucide-react";
+import UserFooter from "../../../partials/UserFooter/UserFooter";
 
 export default function VerifyOTP() {
   const [code, setCode] = useState(["", "", "", ""]);
@@ -263,6 +264,8 @@ export default function VerifyOTP() {
           </div>
         </div>
       </div>
+
+      <UserFooter/>
     </>
   );
 }

@@ -254,8 +254,8 @@ const Home = () => {
               Elevate your journey with our meticulously curated collection of premium footwear. Where architectural precision meets unparalleled comfort, designed for those who move with purpose and define their own path.
             </p>
             <div className="us-hero-buttons">
-              <a href="/shop" className="us-btn-primary">SHOP NOW</a>
-              <a href="/explore" className="us-btn-secondary">EXPLORE NOW</a>
+              <a href="/user/men" className="us-btn-primary" disabled>SHOP NOW</a>
+              <a href="/user/explore" className="us-btn-secondary">EXPLORE NOW</a>
             </div>
           </div>
           <div className="us-hero-right">
@@ -286,7 +286,7 @@ const Home = () => {
                 <h3>WOMEN'S</h3>
               </a>
               <div className="us-cat-sub-grid">
-                <a href="/sports" className="us-cat-card">
+                <a href="/user/explore" className="us-cat-card">
                   <img src="https://i.pinimg.com/736x/4d/e5/4c/4de54c2d3a291ff7a3e44b4df77f0354.jpg" alt="Sports" loading="lazy" decoding="async" />
                   <div className="us-cat-overlay"></div>
                   <h3>EXPLORE</h3>
@@ -311,12 +311,16 @@ const Home = () => {
           </div>
         </section>
 
+<section id="trending-now">
+    <h2></h2>
+</section> 
+
         {/* Trending Now Section */}
         <section className="us-trending-section">
           <div className="us-section-header center">
             <h2>TRENDING NOW</h2>
             <p>Discover the most sought-after silhouettes defining global street culture right now.</p>
-          </div>
+         </div>
           <div className="us-products-grid">
             {trendingProducts && trendingProducts.length > 0 ? (
               trendingProducts.map((product) => {
