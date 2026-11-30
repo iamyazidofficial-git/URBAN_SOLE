@@ -780,7 +780,7 @@ const toggleStatusService = async (params, body) => {
 
         // Reupdate stock while cancelling items
         for (const item of order.items) {
-            if (item.status !== "CANCELLED") {
+            if (item.status !== "CANCELLED" && item.status!="RETURN_REQUESTED" && item.status!="RETURNED" && item.status!="DELIVERED" && item.status!="RETURN_APPROVED" && item.status!="RETURN_REJECTED") {
                 await restoreItemStock(item);
                 item.status = "CANCELLED";
                 item.cancellation = { reason, at: date, by: "ADMIN" };
@@ -903,10 +903,9 @@ const toggleStatusService = async (params, body) => {
         order.orderStatus = status;
         if (status === "DELIVERED") {
             order.deliveredAt = date;
-        }
 
-        const items = order.items.filter(item =>
-            !["RETURNED", "RETURN_REQUESTED", "RETURN_REJECTED", "CANCELLED", "RETURN_APPROVED"].includes(item.status)
+             const items = order.items.filter(item =>
+            ["OUT_OF_DELIVERY"].includes(item.status)
         );
 
         items.forEach(item => {
@@ -914,6 +913,32 @@ const toggleStatusService = async (params, body) => {
             if (!item.statusTimeline) item.statusTimeline = [];
             item.statusTimeline.push({ status, at: date });
         });
+
+        }
+
+        else if (status=="SHIPPED"){
+              const items = order.items.filter(item =>
+            ["PLACED"].includes(item.status)
+        );
+
+        items.forEach(item => {
+            item.status = status;
+            if (!item.statusTimeline) item.statusTimeline = [];
+            item.statusTimeline.push({ status, at: date });
+        });
+        }
+
+        else if(status=="OUT_OF_DELIVERY"){
+               const items = order.items.filter(item =>
+            ["SHIPPED"].includes(item.status)
+        );
+
+        items.forEach(item => {
+            item.status = status;
+            if (!item.statusTimeline) item.statusTimeline = [];
+            item.statusTimeline.push({ status, at: date });
+        });
+        }
     }
 
     checkAndSyncOrderStatus(order);
@@ -967,7 +992,7 @@ const cancelOrderService = async (params, body) => {
 
     // Reupdate stock while cancelling items or order
     for (const item of order.items) {
-        if (item.status !== "CANCELLED") {
+        if (item.status !== "CANCELLED" && item.status!="RETURN_REQUESTED" && item.status!="RETURN_APPROVED" &&  item.status!="RETURN_REJECTED" && item.status!="RETURNED" && item.status!="DELIVERED") {
             await restoreItemStock(item);
             item.status = "CANCELLED";
             item.cancellation = { reason, at: date, by: "USER" };
@@ -1164,7 +1189,7 @@ const returnOrderService = async (params, body) => {
 
     const date = new Date();
     const items = order.items?.filter(item =>
-        !["RETURN_REQUESTED", "RETURN_APPROVED", "RETURNED", "CANCELLED"].includes(item.status)
+        !["RETURN_REQUESTED", "RETURN_APPROVED","RETURN_REJECTED","RETURNED", "CANCELLED","PLACED","OUT_OF_DELIVERY","SHIPPED"].includes(item.status)
     );
 
     items.forEach(item => {

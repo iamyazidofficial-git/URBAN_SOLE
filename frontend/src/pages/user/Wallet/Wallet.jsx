@@ -126,10 +126,8 @@ const Wallet = () => {
       {/* Main Content Area */}
       <main className="us-main-content">
         {/* Page Header */}
-        <header className="us-page-header">
-          <h1 className="us-page-title">MY WALLET</h1>
-          <p className="us-page-subtitle">Manage your balance, payment methods, and transaction history.</p>
-        </header>
+
+          <h1 className="us-page-title" style={{marginLeft:500,marginBottom:50,fontSize:40}}>MY WALLET</h1>
 
         <div className="us-wallet-grid">
           {/* Left Column: Balance & Topup Form */}

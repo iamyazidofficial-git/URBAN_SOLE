@@ -4,6 +4,7 @@ import { useState } from "react"
 import Navbar from "../../../partials/navbar/Navbar.jsx"
 import axiosInstance from "../../../utils/axiosInstance"
 import Loader from "../../../partials/Loader/Loader"
+import UserFooter from "../../../partials/UserFooter/UserFooter"
 
 const ForgottPassword = () => {
   const [email, setEmail] = useState("")
@@ -80,6 +81,7 @@ const ForgottPassword = () => {
           </form>
         </div>
       </div>
+      <UserFooter/>
     </>
   );
 };

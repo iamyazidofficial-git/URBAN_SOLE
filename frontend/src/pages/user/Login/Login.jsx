@@ -9,6 +9,7 @@ import { signIn } from "../../../redux/slices/authSlice"
 import axiosInstance from "../../../utils/axiosInstance"
 import { toast } from "react-toastify"
 import Loader from "../../../partials/Loader/Loader"
+import UserFooter from "../../../partials/UserFooter/UserFooter"
 
 const Login = () => {
 
@@ -211,6 +212,7 @@ const Login = () => {
           </p>
         </div>
       </div>
+      <UserFooter/>
     </>
   )
 }

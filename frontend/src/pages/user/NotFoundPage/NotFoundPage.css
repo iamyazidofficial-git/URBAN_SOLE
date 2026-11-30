@@ -8,6 +8,7 @@
 }
 
 .not-found-container {
+  margin-top: 30px;
   min-height: 100vh;
   width: 100%;
   background-color: #f8f7f5; /* Warm off-white / alabaster background */

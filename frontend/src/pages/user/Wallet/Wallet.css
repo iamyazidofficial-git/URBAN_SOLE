@@ -54,18 +54,19 @@ body {
 
 .us-page-title {
   font-family: 'Archivo Narrow', sans-serif;
-  font-size: 40px;
-  line-height: 44px;
-  font-weight: 700;
+  font-size: 80px;
+  line-height: 60px;
+  font-weight: 900;
   color: #000000;
   margin-bottom: 16px;
   text-transform: uppercase;
   letter-spacing: -0.01em;
+  margin-left: 500px;
 }
 
 @media (min-width: 768px) {
   .us-page-title {
-    font-size: 56px;
+    font-size: 50px;
     line-height: 64px;
   }
 }

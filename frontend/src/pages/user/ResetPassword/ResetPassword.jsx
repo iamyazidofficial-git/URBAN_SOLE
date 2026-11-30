@@ -4,6 +4,7 @@ import { useState } from "react"
 import Navbar from "../../../partials/navbar/Navbar.jsx"
 import axiosInstance from "../../../utils/axiosInstance"
 import Loader from "../../../partials/Loader/Loader"
+import UserFooter from "../../../partials/UserFooter/UserFooter"
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("")
@@ -94,6 +95,7 @@ const ResetPassword = () => {
           </a>
         </div>
       </div>
+      <UserFooter/>
     </>
   );
 };

@@ -4,7 +4,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../utils/axiosInstance';
 import { toast } from 'react-toastify';
 import { loadRazorpayScript } from '../../../utils/loadRazorpay';
-import Navbar from '../../../partials/navbar/Navbar.jsx';
+import Navbar from '../../../partials/navbar/navbar';
+import UserFooter from '../../../partials/UserFooter/UserFooter';
 
 const PaymentFailed = () => {
   const location = useLocation();
@@ -101,6 +102,7 @@ const PaymentFailed = () => {
 };
 
   return (
+    <>
     <div className="order-page-wrapper">
       <Navbar />
       <div className="order-success-container">
@@ -152,6 +154,8 @@ const PaymentFailed = () => {
       </div>
     </div>
     </div>
+    <UserFooter/>
+    </>
   );
 };
 

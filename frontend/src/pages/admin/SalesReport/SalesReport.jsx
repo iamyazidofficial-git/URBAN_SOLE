@@ -56,6 +56,8 @@ const SalesReport = () => {
 
       if (response?.data?.success === true && response?.data?.data) {
         const data = response.data.data;
+                console.log("YY",response?.data.data)
+
         setReport({
           totalRevenue: Number(data.totalRevenue) || 0,
           totalOrders: Number(data.totalOrders) || 0,
@@ -94,9 +96,7 @@ const SalesReport = () => {
 
   const getCouponDiscount = (order) => {
     return (
-      Number(order?.couponDiscount) ||
-      Number(order?.discountAmount) ||
-      Number(order?.coupon?.discountAmount) ||
+      Number(order?.pricing?.discount) ||
       Number(order?.discount) ||
       0
     );
@@ -356,8 +356,8 @@ const SalesReport = () => {
                             : "-"}
                         </td>
                         <td className="us-sr-cell-strong">
-                          {couponDiscount > 0
-                            ? `₹${couponDiscount.toLocaleString("en-IN")}`
+                          {order?.pricing?.discount>0
+                            ? `₹${order?.pricing?.discount.toLocaleString("en-IN")}`
                             : "₹0"}
                         </td>
                         <td className="us-sr-cell-strong">

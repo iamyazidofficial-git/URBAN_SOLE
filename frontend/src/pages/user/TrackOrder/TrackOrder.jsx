@@ -1112,17 +1112,35 @@ const TrackOrder = () => {
   color: "#16a34a",
   cursor: "not-allowed"
 }}>RETURN APPROVED</button>
-              ) :  order.orderStatus === "DELIVERED" ? (
-                <button className="to-btn-bottom" onClick={() => { setIsReturnModalOpen(true); setReturnId(orderId); }}>RETURN ENTIRE ORDER</button>
-
-              ) :
+              ) : Array.isArray(order?.items) &&
+  order.items.some((item) => item?.status === "DELIVERED") ? (
+  <button
+    className="to-btn-bottom"
+    onClick={() => {
+      setIsReturnModalOpen(true);
+      setReturnId(orderId);
+    }}
+  >
+    RETURN ENTIRE ORDER
+  </button>
+) :
                order.orderStatus === "PENDING" ? (
                 <button className="to-btn-bottom" onClick={handleRetryPayment}>RETRY PAYMENT</button>
 
-              ) : 
-              (
-                <button className="to-btn-bottom" onClick={() => { setIsCancelModalOpen(true); setCancellationId(orderId); }}>CANCEL ENTIRE ORDER</button>
-              )}
+              ) : Array.isArray(order?.items) &&
+  order.items.some((item) =>
+    ["SHIPPED", "OUT_OF_DELIVERY", "PLACED"].includes(item?.status)
+  ) ? (
+  <button
+    className="to-btn-bottom"
+    onClick={() => {
+      setIsCancelModalOpen(true);
+      setCancellationId(orderId);
+    }}
+  >
+    CANCEL ENTIRE ORDER
+  </button>
+) : null}
               {canDownloadInvoice() && (
                 <button className="to-btn-bottom" onClick={handleDownloadInvoice}>DOWNLOAD INVOICE</button>
               )}
@@ -1146,7 +1164,7 @@ const TrackOrder = () => {
             <div className="to-radio-group">
               {[
                 "I want to change the contact details",
-                "I'm worried about the ratings/reviews",
+                "Iam worried about the ratings and reviews",
                 "I was hoping for a shorter delivery time",
                 "My reasons are not listed here",
                 "I want to change the payment option",

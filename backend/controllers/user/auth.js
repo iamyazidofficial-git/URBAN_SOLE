@@ -201,6 +201,13 @@ const forgottPassword = async (req, res) => {
       })
     }
 
+    if(existingUser.googleId!=null){
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user",
+      })
+    }
+
     return res.status(200).json({
       success: true,
       email: cleanEmail,
@@ -255,6 +262,12 @@ const resetPassword = async (req, res) => {
        return res.status(400).json({
         success: false,
         message: "User not found",
+      })
+    }
+    if(existingUser.googleId!=null){
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user",
       })
     }
 
