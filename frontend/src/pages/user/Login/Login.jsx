@@ -11,7 +11,7 @@ import { toast } from "react-toastify"
 import Loader from "../../../partials/Loader/Loader"
 
 const Login = () => {
-  
+
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
@@ -22,6 +22,13 @@ const Login = () => {
   } = useForm()
   const [newError, setNewError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+
+  const token=localStorage.getItem("token")
+
+  if(token){
+    navigate("/user/home")
+  }
 
   const onSubmit = async (data) => {
     setIsSubmitting(true)

@@ -18,9 +18,9 @@ const UserFooter = () => {
         <div className="us-footer-col">
           <h4 className="us-footer-heading">EXPLORE</h4>
           <ul className="us-footer-links-list">
-            <li><a href="#">Trending now</a></li>
-            <li><a href="#">Men</a></li>
-            <li><a href="#">Women</a></li>
+            <li><a href="/user/home">Trending now</a></li>
+            <li><a href="/user/men">Men</a></li>
+            <li><a href="/user/women">Women</a></li>
           </ul>
         </div>
 
@@ -28,7 +28,7 @@ const UserFooter = () => {
         <div className="us-footer-col">
           <h4 className="us-footer-heading">SUPPORT</h4>
           <ul className="us-footer-links-list">
-            <li><a href="#">About</a></li>
+            <li><a href="/user/about">About</a></li>
             <li><a href="#">Contact Us</a></li>
           </ul>
         </div>

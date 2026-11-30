@@ -22,157 +22,155 @@ const getVariantStock = (productDoc, colour, size) => {
 /*--------------------------------------ADD TO CART---------------------------------------*/
 
 const addToCart = async (req, res) => {
-    try {
-        const { _id, name, price, size, colour, img, quantity = 1 } = req.body.product;
-        const token = req.headers.authorization.split(" ")[1];
-        const user = jwt.verify(token, process.env.JWT_SECRET_KEY);
+  try {
+    const { _id, name, price, size, colour, img, quantity = 1 } = req.body.product;
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) {
+      return res.status(400).json({ success: false, message: "UnAuthorized" });
+    }
 
-        const cleanName = name?.trim();
-        const cleanColour = colour?.trim();
-        const parsedQuantity = Number(quantity) || 1
+    const user = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
-        if (!token) {
-            return res.status(400).json({ success: false, message: "UnAuthorized" })
-        }
-        if (!_id) {
-            return res.status(400).json({ success: false, message: "ProductId is Required" });
-        }
-        
-        if (!cleanName) {
-            return res.status(400).json({ success: false, message: "Product Name is Required" });
-        }
-        if (!size) {
-            return res.status(400).json({ success: false, message: "Size is Required" });
-        }
-        if (!price) {
-            return res.status(400).json({ success: false, message: "Price is Required" });
-        }
-        if (!img) {
-            return res.status(400).json({ success: false, message: "Img is requried" });
-        }
-        if (!colour) {
-            return res.status(400).json({ success: false, message: "Colour is requried" });
-        }
+    const cleanName = name?.trim();
+    const cleanColour = colour?.trim();
+    const cleanSize = String(size).trim();
+    const parsedQuantity = Number(quantity) || 1;
 
-        const existingProduct = await Product.findOne({ _id: _id }).populate("vartiant")
-        if (!existingProduct) {
-            return res.status(404).json({ success: false, message: "Product not found" });
-        }
-        if(existingProduct.status=="InActive"){
-          return res.status(404).json({ success: false, message: "Product is unavailable" })
-        }
-        const existingVariant = existingProduct.vartiant.find(t => t.colour === cleanColour);
-        const existingStock = existingVariant?.inventory?.find(t => String(t.size) === String(size))?.quantity || 0;
+    if (!_id) {
+      return res.status(400).json({ success: false, message: "ProductId is Required" });
+    }
+    if (!cleanName) {
+      return res.status(400).json({ success: false, message: "Product Name is Required" });
+    }
+    if (!cleanSize) {
+      return res.status(400).json({ success: false, message: "Size is Required" });
+    }
+    if (!price) {
+      return res.status(400).json({ success: false, message: "Price is Required" });
+    }
+    if (!img) {
+      return res.status(400).json({ success: false, message: "Img is requried" });
+    }
+    if (!cleanColour) {
+      return res.status(400).json({ success: false, message: "Colour is requried" });
+    }
 
-        if (parsedQuantity > existingStock || parsedQuantity > 5) {
-            return res.status(400).json({
-                success: false,
-                message: `Cannot add more than available stock (${existingStock}) or max limit (5)`
-            });
-        }
+    const existingProduct = await Product.findOne({ _id }).populate("vartiant");
+    if (!existingProduct) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+    if (existingProduct.status === "InActive" || existingProduct.isListed === false) {
+      return res.status(404).json({ success: false, message: "Product is unavailable" });
+    }
 
-        // Remove from wishlist if it exists there
-        const existingWishlist = await Wishlist.findOne({ user: user._id })
-        const existingWishlistItem = existingWishlist?.products.find(item => item == _id)
-        if (existingWishlistItem) {
-            existingWishlist.products = existingWishlist.products.filter(item => item != _id)
-            await existingWishlist.save()
-        }
+    const existingVariant = existingProduct.vartiant.find(
+      (t) => t.colour?.trim().toLowerCase() === cleanColour.toLowerCase()
+    );
+    const existingStock =
+      existingVariant?.inventory?.find((t) => String(t.size).trim() === cleanSize)?.quantity || 0;
 
-        const existingCart = await Cart.findOne({ user: user._id })
+    if (parsedQuantity > existingStock || parsedQuantity > 5) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot add more than available stock (${existingStock}) or max limit (5)`
+      });
+    }
 
-        if (existingCart) {if (existingCart) {
+    // Remove from wishlist if it exists there
+    const existingWishlist = await Wishlist.findOne({ user: user._id });
+    if (existingWishlist && Array.isArray(existingWishlist.products)) {
+      const beforeCount = existingWishlist.products.length;
+      existingWishlist.products = existingWishlist.products.filter(
+        (item) => String(item) !== String(_id)
+      );
+      if (existingWishlist.products.length !== beforeCount) {
+        await existingWishlist.save();
+      }
+    }
 
-    // Get all product IDs from cart
-    const cartProductIds = existingCart.items.map(item => item.product)
+    const newItem = {
+      product: _id,
+      quantity: parsedQuantity,
+      size: cleanSize,
+      colour: cleanColour,
+      price: price,
+      img: img
+    };
 
-    // Find only active and listed products
-    const activeProducts = await Product.find({
+    const existingCart = await Cart.findOne({ user: user._id });
+
+    if (existingCart) {
+      // Remove blocked, unlisted, or deleted products first
+      const cartProductIds = existingCart.items.map((item) => item.product);
+      const activeProducts = await Product.find({
         _id: { $in: cartProductIds },
         isListed: true,
         status: "Active"
-    }).select("_id")
+      })
+        .select("_id")
+        .lean();
 
-    // Get valid product IDs
-    const validProductIds = activeProducts.map(product => product._id.toString())
+      const validProductIds = new Set(activeProducts.map((product) => String(product._id)));
+      existingCart.items = existingCart.items.filter((item) =>
+        validProductIds.has(String(item.product))
+      );
 
-    // Remove blocked and deleted products
-    existingCart.items = existingCart.items.filter(item =>
-        validProductIds.includes(item.product.toString())
-    )
+      // Check exact same product + colour + size
+      const existingItem = existingCart.items.find(
+        (item) =>
+          String(item.product) === String(_id) &&
+          String(item.size).trim() === cleanSize &&
+          item.colour?.trim().toLowerCase() === cleanColour.toLowerCase()
+      );
 
-    await existingCart.save()
-}
-            const existingItem = existingCart.items.find(item => item.size == size && item.colour === cleanColour && item.product==_id);
+      if (existingItem) {
+        const totalNewQuantity = existingItem.quantity + parsedQuantity;
 
-            if (existingItem) {
-                const totalNewQuantity = existingItem.quantity + parsedQuantity
-
-                if (totalNewQuantity > 5) {
-                    return res.status(400).json({
-                        success: false,
-                        message: `Already have ${existingItem.quantity} quantity, maximum allowed total is 5`
-                    });
-                }
-
-                if (totalNewQuantity > existingStock) {
-                    return res.status(400).json({
-                        success: false,
-                        message: `Already have ${existingItem.quantity} products maximum stock is ${existingStock}`
-                    });
-                }
-
-                existingItem.quantity = totalNewQuantity
-                await existingCart.save();
-
-                return res.status(200).json({
-                    success: true,
-                    message: "Added to cart successfully",
-                    data: existingCart
-                });
-            }
-
-            const newItem = {
-                product: _id,
-                quantity: parsedQuantity,
-                size: size,
-                colour: cleanColour,
-                price: price,
-                img: img
-            };
-
-            existingCart.items.push(newItem)
-            await existingCart.save();
-
-            return res.status(200).json({
-                success: true,
-                message: "Added to cart successfully",
-                data: existingCart
-            })
-        } else {
-            const newItem = {
-                product: _id,
-                quantity: parsedQuantity,
-                size: size,
-                colour: cleanColour,
-                price: price,
-                img: img
-            };
-
-            const newCart = await Cart.create({ user: user._id, items: [newItem] });
-            return res.status(200).json({
-                success: true,
-                message: "Cart added successfully",
-                data: newCart
-            });
+        if (totalNewQuantity > 5) {
+          return res.status(400).json({
+            success: false,
+            message: `Already have ${existingItem.quantity} quantity, maximum allowed total is 5`
+          });
         }
 
-    } catch (error) {
-        console.log("AddToCart Error:", error);
-        return res.status(500).json({ success: false, message: error.message });
-    }
-}
+        if (totalNewQuantity > existingStock) {
+          return res.status(400).json({
+            success: false,
+            message: `Already have ${existingItem.quantity} products maximum stock is ${existingStock}`
+          });
+        }
 
+        existingItem.quantity = totalNewQuantity;
+        await existingCart.save();
+
+        return res.status(200).json({
+          success: true,
+          message: "Added to cart successfully",
+          data: existingCart
+        });
+      }
+
+      existingCart.items.push(newItem);
+      await existingCart.save();
+
+      return res.status(200).json({
+        success: true,
+        message: "Added to cart successfully",
+        data: existingCart
+      });
+    }
+
+    const newCart = await Cart.create({ user: user._id, items: [newItem] });
+    return res.status(200).json({
+      success: true,
+      message: "Cart added successfully",
+      data: newCart
+    });
+  } catch (error) {
+    console.log("AddToCart Error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
 
 
 
@@ -180,74 +178,95 @@ const addToCart = async (req, res) => {
 /*--------------------------------------GET CART---------------------------------------*/
 
 const getCart = async (req, res) => {
-try {
-  const token = req.headers?.authorization?.split(" ")[1];
-  if (!token) {
-    return res.status(400).json({
-      success: false,
-      message: "UnAuthorized"
-    });
-  }
+  try {
+    const token = req.headers?.authorization?.split(" ")[1];
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: "UnAuthorized"
+      });
+    }
 
-  const user = jwt.verify(token, process.env.JWT_SECRET_KEY);
+    const user = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
-  let existingCart = await Cart.findOne({ user: user._id }).populate({
-    path: "items.product",
-    select: "category name brand offer price isListed status vartiant description countryOfOrgin",
-    populate: [
-      { path: "category", select: "name" },
-      { path: "brand", select: "name" }
-    ]
-  }).lean();
+    let existingCart = await Cart.findOne({ user: user._id })
+      .populate({
+        path: "items.product",
+        select: "category name brand offer price isListed status vartiant description countryOfOrgin",
+        populate: [
+          { path: "category", select: "name" },
+          { path: "brand", select: "name" },
+          { path: "vartiant", select: "colour inventory" }
+        ]
+      })
+      .lean();
 
-  // If cart doesn't exist yet, return an empty cart structure gracefully
-  if (!existingCart) {
+    if (!existingCart) {
+      return res.status(200).json({
+        success: true,
+        message: "Cart is empty",
+        data: { items: [] }
+      });
+    }
+
+    if (existingCart.items && existingCart.items.length > 0) {
+      const cartProductIds = existingCart.items
+        .map((item) => item.product?._id || item.product)
+        .filter(Boolean);
+
+      const activeProducts = await Product.find({
+        _id: { $in: cartProductIds },
+        isListed: true,
+        status: "Active"
+      })
+        .populate({
+          path: "vartiant",
+          select: "inventory"
+        })
+        .lean();
+
+      const inStockProductIds = new Set(
+        activeProducts
+          .filter((product) =>
+            Array.isArray(product.vartiant) &&
+            product.vartiant.some(
+              (variant) =>
+                Array.isArray(variant.inventory) &&
+                variant.inventory.some((inv) => Number(inv.quantity) > 0)
+            )
+          )
+          .map((product) => product._id.toString())
+      );
+
+      const filteredItems = existingCart.items.filter((item) => {
+        const prodId = item.product?._id
+          ? item.product._id.toString()
+          : item.product?.toString();
+        return prodId && inStockProductIds.has(prodId);
+      });
+
+      if (filteredItems.length !== existingCart.items.length) {
+        const cartDoc = await Cart.findById(existingCart._id);
+        if (cartDoc) {
+          cartDoc.items = filteredItems.map((item) => ({
+            ...item,
+            product: item.product?._id || item.product
+          }));
+          await cartDoc.save();
+        }
+        existingCart.items = filteredItems;
+      }
+    }
+
     return res.status(200).json({
       success: true,
-      message: "Cart is empty",
-      data: { items: [] }
+      message: existingCart.items.length > 0 ? "Fetched successfully" : "Cart is empty",
+      data: existingCart
     });
+  } catch (error) {
+    console.log("GetCart Error:", error?.message);
+    return res.status(400).json({ success: false, message: "Failed to fetch" });
   }
-
-  // If cart has items, filter out inactive, deleted, or unlisted products
-  if (existingCart.items && existingCart.items.length > 0) {
-    const cartProductIds = existingCart.items.map(item => item.product?._id || item.product).filter(Boolean);
-
-    const activeProducts = await Product.find({
-      _id: { $in: cartProductIds },
-      isListed: true,
-      status: "Active"
-    }).select("_id").lean();
-
-    const validProductIds = activeProducts.map(product => product._id.toString());
-    
-    const filteredItems = existingCart.items.filter(item => {
-      const prodId = item.product?._id ? item.product._id.toString() : item.product?.toString();
-      return validProductIds.includes(prodId);
-    });
-
-    // If items were filtered out, save the updated cart
-    if (filteredItems.length !== existingCart.items.length) {
-      const cartDoc = await Cart.findById(existingCart._id);
-      if (cartDoc) {
-        cartDoc.items = filteredItems;
-        await cartDoc.save();
-      }
-      existingCart.items = filteredItems;
-    }
-  }
-  
-
-  return res.status(200).json({
-    success: true,
-    message: existingCart.items.length > 0 ? "Fetched successfully" : "Cart is empty",
-    data: existingCart
-  });
-
-} catch (error) {
-  console.log("GetCart Error:", error?.message);
-  return res.status(400).json({ success: false, message: "Failed to fetch" });
-}
 };
 
 

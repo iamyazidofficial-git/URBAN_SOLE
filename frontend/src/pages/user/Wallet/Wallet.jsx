@@ -23,12 +23,11 @@ const Wallet = () => {
 
       const txResponse = await axiosInstance.get("/user/wallet/getTransactions");
       if (txResponse.data?.success) {
-        // ഇവിടെ txResponse.data.result.transactions എന്ന് മാറ്റുക
         setTransactions(txResponse?.data?.result?.transactions || []);
       }
     } catch (error) {
       console.log(error);
-      setTransactions([]); // എറർ വന്നാലും അപ്ലിക്കേഷൻ ക്രാഷ് ആവാതിരിക്കാൻ
+      setTransactions([]); 
     }
   };
 
@@ -39,7 +38,7 @@ const Wallet = () => {
   const handleTopup = async (e) => {
     e.preventDefault();
     if (!amount || amount <= 0) {
-    toast.error("Please Enter a Amount")
+      toast.error("Please enter a amount")
       return;
     }
 
@@ -121,6 +120,8 @@ const Wallet = () => {
       <Navbar />
 
       {loading&&<Loader/>}
+
+    <ToastContainer position="top-right" autoClose={3000} />
 
       {/* Main Content Area */}
       <main className="us-main-content">

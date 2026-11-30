@@ -1,4 +1,5 @@
-const mongoose = require("mongoose")
+
+const mongoose = require("mongoose");
 
 const brandSchema = new mongoose.Schema({
     name: {
@@ -31,6 +32,13 @@ const brandSchema = new mongoose.Schema({
     }
 }, {
     timestamps: true
-})
+});
 
-module.exports = mongoose.model("Brand", brandSchema, "brand")
+brandSchema.pre("save", function () {
+    if (this.offerExpiry && this.offerExpiry <= new Date()) {
+        this.offer = 0;
+        this.offerExpiry = null;
+    }
+});
+
+module.exports = mongoose.model("Brand", brandSchema, "brand");

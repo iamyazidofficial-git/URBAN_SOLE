@@ -24,6 +24,12 @@ const Signup = () => {
   const [showPassword, setShowPassword] = useState(false)
   const password = watch("password")
 
+   const token=localStorage.getItem("token")
+
+  if(token){
+    navigate("/user/home")
+  }
+
   const onSubmit = async (data) => {
     setIsLoading(true)
     setNewError("")
@@ -100,17 +106,17 @@ const Signup = () => {
             {/* Email */}
             <div className="form-group">
               <label>EMAIL ADDRESS</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                {...register("email", {
-                  required: "Email is required",
-                  pattern: {
-                    value: /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
-                    message: "Please enter a valid Email",
-                  },
-                })} 
-              />
+             <input
+  type="email"
+  placeholder="Enter your email"
+  {...register("email", {
+    required: "Email is required",
+    pattern: {
+      value: /^[A-Za-z0-9._%+-]{4,}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/,
+      message: "Please enter a valid Email",
+    },
+  })}
+/>
               {errors.email && (
                 <p className="error-message">{errors.email.message}</p>
               )}

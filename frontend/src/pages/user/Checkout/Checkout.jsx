@@ -214,7 +214,7 @@ export default function Checkout() {
   const [places, setPlaces] = useState([]);
   const [pinLoading, setPinLoading] = useState(false);
   const [pinError, setPinError] = useState("");
-  const [paymentMethod, selectedPaymentMethod] = useState("cashondelivery")
+  const [paymentMethod, selectedPaymentMethod] = useState("razorpay")
   const [orderConfirmModal, setOrderConfirmModal] = useState(false)
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
 
@@ -247,6 +247,12 @@ export default function Checkout() {
 
   useEffect(() => {
     let isMounted = true;
+
+    if(!currentData){
+      navigate("/user/notfoundpage",{replace:true})
+      return
+    }
+
     const lookupPincode = async () => {
       setPlaces([]);
       setPinError("");
@@ -1146,12 +1152,7 @@ export default function Checkout() {
       )}
 
 
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        theme="colored"
-      />
-
+          <ToastContainer position="top-right" autoClose={3000} />
 
       <UserFooter />
     </div>

@@ -44,7 +44,8 @@ const processWalletTransactionService = async ({
     source,
     orderId = null,
     description = "",
-    refferenceId = ""
+    refferenceId = "",
+    referenceId = ""
 }) => {
     try {
         let wallet = await Wallet.findOne({ user: userId });
@@ -75,7 +76,7 @@ const processWalletTransactionService = async ({
             amount: amount,
             order: orderId,
             description: description?.trim(),
-            refferenceId: refferenceId
+            referenceId: referenceId || refferenceId
         });
 
         return { wallet, transaction };

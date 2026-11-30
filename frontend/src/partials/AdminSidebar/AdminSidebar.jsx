@@ -27,7 +27,7 @@ const AdminSidebar = () => {
     { name: "Orders", path: "/admin/orderManagement", icon: <ShoppingCart size={20} /> },
     { name: "Products", path: "/admin/productManagement", icon: <Package size={20} /> },
     { name: "Customers", path: "/admin/customerManagement", icon: <Users size={20} /> },
-    { name: "Sales Report", path: "/admin/sales-report", icon: <BarChart3 size={20} /> },
+    { name: "Sales Report", path: "/admin/salesReport", icon: <BarChart3 size={20} /> },
     { name: "Coupon", path: "/admin/couponManagement", icon: <Ticket size={20} /> },
     { name: "Category", path: "/admin/categoryManagement", icon: <Shapes size={20} /> },
     { name: "Referrals", path: "/admin/referrals", icon: <UserPlus size={20} /> },

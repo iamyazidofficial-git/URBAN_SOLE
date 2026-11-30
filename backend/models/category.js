@@ -1,36 +1,44 @@
-const mongoose=require("mongoose")
 
-const categoryScheama=new mongoose.Schema({
-    name:{
-        type:String,
-        required:true,
-        trim:true,
-        unique:true
+const mongoose = require("mongoose");
+
+const categoryScheama = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true,
+        trim: true,
+        unique: true
     },
-    description:{
-        type:String,
-        trim:true,
-        default:""
+    description: {
+        type: String,
+        trim: true,
+        default: ""
     },
-    offer:{
-        type:Number,
-        default:null
+    offer: {
+        type: Number,
+        default: 0
     },
-    offerExpiry:{
-        type:Date,
-        default:null
+    offerExpiry: {
+        type: Date,
+        default: null
     },
-    status:{
-        type:String,
+    status: {
+        type: String,
         enum: ['Active', 'InActive'],
-        default:"Active"
+        default: "Active"
     },
-    isDeleted:{
-        type:Boolean,
-        default:false
+    isDeleted: {
+        type: Boolean,
+        default: false
     }
-},{
-    timestamps:true
-})
+}, {
+    timestamps: true
+});
 
-module.exports=mongoose.model("Category",categoryScheama,"category")
+categoryScheama.pre("save", function () {
+    if (this.offerExpiry && this.offerExpiry <= new Date()) {
+        this.offer = 0;
+        this.offerExpiry = null;
+    }
+});
+
+module.exports = mongoose.model("Category", categoryScheama, "category");

@@ -1,0 +1,320 @@
+.us-sr-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+  color: #0b0b0c;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.us-sr-main {
+  flex: 1;
+  padding: 28px 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-x: hidden;
+  margin-left: 270px;
+}
+
+/* Header */
+.us-sr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.us-sr-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #0b0b0c;
+}
+
+.us-sr-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.us-sr-header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Period Filter Pills */
+.us-sr-pills {
+  display: inline-flex;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.us-sr-pill {
+  border: none;
+  background: transparent;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.us-sr-pill:hover {
+  color: #111827;
+  background: #f3f4f6;
+}
+
+.us-sr-pill.is-selected {
+  background: #111827;
+  color: #ffffff;
+}
+
+/* Custom Date Range Bar */
+.us-sr-custom-range-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 14px 20px;
+}
+
+.us-sr-date-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.us-sr-date-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+}
+
+.us-sr-date-input {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #111827;
+  background: #ffffff;
+}
+
+.us-sr-date-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+/* Action Buttons */
+.us-sr-primary-btn,
+.us-sr-secondary-btn {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.us-sr-primary-btn {
+  background: #111827;
+  color: #ffffff;
+  border: 1px solid #111827;
+}
+
+.us-sr-primary-btn:hover:not(:disabled) {
+  background: #1f2937;
+}
+
+.us-sr-secondary-btn {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+
+.us-sr-secondary-btn:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.us-sr-primary-btn:disabled,
+.us-sr-secondary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Cards */
+.us-sr-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+/* KPI Grid */
+.us-sr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.us-sr-kpi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.us-sr-kpi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.us-sr-col-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.us-sr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.us-sr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.us-sr-kpi-num {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0b0b0c;
+}
+
+.us-sr-kpi-sub {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* Section Topbar */
+.us-sr-table-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.us-sr-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: #0b0b0c;
+}
+
+.us-sr-section-sub {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 3px 0 0;
+}
+
+.us-sr-table-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Recent Orders Table */
+.us-sr-table-scroll {
+  overflow-x: auto;
+}
+
+.us-sr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.us-sr-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  background: #f9fafb;
+  padding: 11px 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.us-sr-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #f3f4f6;
+  color: #1f2937;
+  vertical-align: middle;
+}
+
+.us-sr-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.us-sr-cell-strong {
+  font-weight: 600;
+  color: #0b0b0c;
+}
+
+.us-sr-cell-muted {
+  color: #6b7280;
+}
+
+.us-sr-empty {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: #6b7280;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1100px) {
+  .us-sr-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .us-sr-main {
+    padding: 20px 16px;
+  }
+
+  .us-sr-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -11,6 +11,12 @@ const ResetPassword = () => {
   const [newError, setNewError] = useState("")
   const navigate = useNavigate()
   const location = useLocation()
+
+  if (!location.state){
+    navigate("/user/notfoundpage",{replace:true})
+    return
+  }
+  
   const email = location.state?.email
   const [isSubmitting, setIsSubmitting] = useState(false)
 

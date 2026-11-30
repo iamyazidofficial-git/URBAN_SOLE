@@ -27,6 +27,8 @@ import Wallet from "./pages/user/Wallet/Wallet"
 import PaymentFailed from "./pages/user/PaymentFailed/PaymentFailed";
 import Reviews from "./pages/user/Reviews/Reviews";
 import Referrals from "./pages/user/Referrals/Referrals"
+import About from "./pages/user/About/About"
+import NotFoundPage from "./pages/user/NotFoundPage/NotFoundPage"
 /****************************ADMIN SIDE********************************/
 
 import AdminProtectedRoute from "./ProtectedRoute/AdminProtectedRoute"
@@ -40,6 +42,8 @@ import BrandManagement from "./pages/admin/BrandManagement/BrandManagement";
 import CouponManagement from "./pages/admin/CouponManagement/CouponManagement";
 import OrderManagement from "./pages/admin/OrderManagement/OrderManagement";
 import OrderDetails from "./pages/admin/OrderManagement/OrderDetails";
+import Dashboard from "./pages/admin/Dashboard/Dashboard"
+import SalesReport from "./pages/admin/SalesReport/SalesReport"
 
 function App() {
   
@@ -51,6 +55,7 @@ function App() {
       <Route path="/user/signup" element={<Signup/>}></Route>
       <Route path="/user/verifyOTP" element={<VerifyOTP/>}/>
       <Route path="/user/home" element={<Home/>}></Route>
+      <Route path="/" element={<Home/>}></Route>
       <Route path="/user/profile" element={<UserProtectedRoute><Profile/></UserProtectedRoute>}/>
       <Route path="/user/changeEmail" element={<UserProtectedRoute><ChangeEmail/></UserProtectedRoute>}/>
       <Route path="/user/changePassword" element={<UserProtectedRoute><ChangePassword/></UserProtectedRoute>}/>
@@ -70,10 +75,9 @@ function App() {
       <Route path="/user/paymentFailed" element={<UserProtectedRoute><PaymentFailed/></UserProtectedRoute>}/>
       <Route path="/user/reviews" element={<Reviews/>}/>
       <Route path="/user/referrals" element={<UserProtectedRoute><Referrals/></UserProtectedRoute>}/>
-      </Routes>
+      <Route path="/user/about" element={<About/>}/>
+      <Route path="/notfoundpage" element={<NotFoundPage/>}/>
   
-
-    <Routes>
      <Route path="/admin/login" element={<AdminLogin/>}/>
      <Route path="/admin/customerManagement" element={<AdminProtectedRoute><CustomerManagement/></AdminProtectedRoute>}/>
      <Route path="/admin/categoryManagement" element={<AdminProtectedRoute><CategoryManagement/></AdminProtectedRoute>}/>
@@ -84,6 +88,9 @@ function App() {
      <Route path="/admin/couponManagement" element={<AdminProtectedRoute><CouponManagement/></AdminProtectedRoute>}/>
      <Route path="/admin/orderManagement" element={<AdminProtectedRoute><OrderManagement/></AdminProtectedRoute>}/>
      <Route path="/admin/orderManagement/orderDetails" element={<AdminProtectedRoute><OrderDetails/></AdminProtectedRoute>}/>
+     <Route path="/admin/dashboard" element={<AdminProtectedRoute><Dashboard/></AdminProtectedRoute>}/>
+     <Route path="/admin/salesReport" element={<AdminProtectedRoute><SalesReport/></AdminProtectedRoute>}/>
+     <Route path="*" element={<NotFoundPage />} />
      </Routes>
     </BrowserRouter>
 

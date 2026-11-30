@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import './PaymentFailed.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../utils/axiosInstance';
@@ -11,11 +11,16 @@ const PaymentFailed = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
+
   const orderData = location?.state || {};
   const orderId = orderData.orderId || orderData.razorpayOrder?.receipt;
   const _id=orderData?._id
 
-
+  useEffect(() => {
+  if (!location.state || (!orderId && !_id)) {
+    navigate("/notfoundpage", { replace: true });
+  }
+}, [location.state, orderId, _id, navigate])
 
   const handleRetryPayment = async () => {
   if (!orderId && !_id) {

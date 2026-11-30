@@ -17,10 +17,17 @@ export default function VerifyOTP() {
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
+    
 
-  const { email, newEmail, newPassword, type } = location.state;
+  const { email, newEmail, newPassword, type } = location.state || ""
 
   useEffect(() => {
+
+    if(!location.state){
+    navigate("/user/notfoundpage",{replace:true})
+    return
+  }
+
     if (timer === 0) {
       return;
     }

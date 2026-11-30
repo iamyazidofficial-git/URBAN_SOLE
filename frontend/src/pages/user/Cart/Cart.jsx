@@ -98,24 +98,6 @@ const Cart = () => {
   const taxAmount = Number(((subtotal * taxPercentage) / 100).toFixed(2));
   const totalAmount = Number((subtotal + taxAmount).toFixed(2));
 
-  const handleItemClick = (item) => {
-    const prod = item.product && typeof item.product === 'object' ? item.product : { _id: item.product || item._id };
-    navigate('/user/productDetails', {
-      state: {
-        product: {
-          ...prod,
-          _id: prod._id || item.product,
-          name: prod.name || item.name,
-          price: prod.price || item.price,
-          offer: prod.offer || item.offer,
-          img: item.img || prod.img,
-          colour: item.colour,
-          size: item.size
-        }
-      }
-    });
-  };
-
   const buy = () => {
     const orderData = cartItems.map((item) => {
       const prod = item.product && typeof item.product === 'object' ? item.product : {};
@@ -195,7 +177,6 @@ const Cart = () => {
                     <div className="cart-item-details">
                       <div className="cart-item-top">
                         <div 
-                          onClick={() => handleItemClick(item)}
                           style={{ cursor: "pointer" }}
                           title="View Product Details"
                         >
@@ -224,7 +205,6 @@ const Cart = () => {
                           <span>{item.quantity}</span>
                           <button 
                             onClick={() => handleIncrease(item)} 
-                            disabled={item.quantity >= 5 || !!updatingItemIds[item._id]}
                             style={{ 
                               opacity: (item.quantity >= 5 || updatingItemIds[item._id]) ? 0.5 : 1, 
                               cursor: (item.quantity >= 5 || updatingItemIds[item._id]) ? 'not-allowed' : 'pointer' 
