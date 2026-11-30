@@ -15,10 +15,15 @@ const TrackOrder = () => {
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false)
   const [cancellationReason, setCancellationReason] = useState("I want to change the delivery address")
   const [cancellationId,setCancellationId]=useState("")
+  const [cancellationSize,setCancellationSize]=useState("")
+  const [cancellationColour,setCancellationColour]=useState("")
 
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
   const [returnReason, setReturnReason] = useState("Product is damaged or defective")
   const [returnId,setReturnId]=useState("")
+  const [returnSize,setReturnSize]=useState("")
+  const [returnColour,setReturnColour]=useState("")
+
   const[isReasonModalOpen,setIsReasonModalOpen]=useState(false)
   const[reasonItem,setReasonItem]=useState("")
   const [loading,setLoading]=useState(false)
@@ -460,19 +465,23 @@ const TrackOrder = () => {
          const response = await axiosInstance.patch(`/user/order/cancelOrder/${cancellationId}/${cancellationReason}`,
              {reason: cancellationReason});
 
-               if (response?.data?.success === true) {
+       if (response?.data?.success === true) {
         setIsCancelModalOpen(false);   
         setCancellationId("")
+        setCancellationColour("")
+        setCancellationSize("")
         fetchTrackOrder()
         toast.success("Order Cancelled Successfully")
       }
         }else{
-            const response = await axiosInstance.patch(`/user/order/cancelProduct/${orderId}/${cancellationId}/${cancellationReason}`,
+            const response = await axiosInstance.patch(`/user/order/cancelProduct/${orderId}/${cancellationId}/${cancellationReason}/${cancellationSize}/${cancellationColour}`,
              {reason: cancellationReason})
         if (response?.data?.success === true) {
         fetchTrackOrder()
         setIsCancelModalOpen(false);   
         setCancellationId("")
+        setCancellationColour("")
+        setCancellationSize("")
         toast.success("Product Cancelled Successfully")
             }
         }
@@ -498,12 +507,14 @@ const TrackOrder = () => {
         toast.success("Order Returned Successfully")
       }
         }else{
-            const response = await axiosInstance.patch(`/user/order/returnProduct/${orderId}/${returnId}`,
+            const response = await axiosInstance.patch(`/user/order/returnProduct/${orderId}/${returnId}/${returnSize}/${returnColour}`,
              {reason: returnReason})
         if (response?.data?.success === true) {
         fetchTrackOrder()
         setIsReturnModalOpen(false);   
         setReturnId("")
+        setReturnColour("")
+        setReturnSize("")
         toast.success("Product Returned Successfully")
             }
         }
@@ -768,11 +779,13 @@ const TrackOrder = () => {
                 {order?.items?.map((item) => (
                   <div key={item.id} className="to-product-box">
                     <div className="to-prod-img-box">
-                      <img src={item.image} alt={item.name} />
+                      <img src={item.image} alt={item.name}/>
                     </div>
                     <div className="to-prod-details">
-                      <h3 className="to-prod-name">{item.productName}</h3>
-                      <p className="to-prod-specs">SIZE: {item.size} / QUANTITY: {item.quantity}</p>
+<div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+  <h3 className="to-prod-name">{item.productName}</h3>
+  <p className="to-prod-specs">SIZE: {item.size}</p>
+</div>                      <p className="to-prod-specs" style={{marginTop:5}}>PRICE: {item.itemTotal} / QUANTITY: {item.quantity}</p>
                       <p className="to-prod-specs"></p>
                       
                       <div className="to-prod-action-buttons">
@@ -854,6 +867,8 @@ const TrackOrder = () => {
                                 onClick={() => {
                                   setIsReturnModalOpen(true);
                                   setReturnId(item.product);
+                                  setReturnSize(item.size);
+                                  setReturnColour(item.colour);
                                 }}
                               >
                                 RETURN PRODUCT
@@ -869,6 +884,8 @@ const TrackOrder = () => {
                                 onClick={() => {
                                   setIsCancelModalOpen(true);
                                   setCancellationId(item.product);
+                                  setCancellationSize(item.size);
+                                  setCancellationColour(item.colour)
                                 }}
                               >
                                 CANCEL PRODUCT
@@ -954,8 +971,8 @@ const TrackOrder = () => {
           {/* RIGHT COLUMN */}
           <div className="to-right-column">
             
-           {/* Delivery Timeline Box */}
-<div className="to-card">
+  {/* Delivery Timeline Box */}
+{order.orderStatus!="CANCELLED"&&(<div className="to-card">
   <span className="to-card-section-title">
     {["RETURN_REQUESTED", "RETURN_APPROVED", "RETURN_REJECTED", "RETURNED"].includes(order?.orderStatus) 
       ? "RETURN TIMELINE" 
@@ -1046,16 +1063,11 @@ const TrackOrder = () => {
       });
     })()}
   </div>
-</div>
+</div>)}
 
             {/* Shipping Info & Address Box */}
             <div className="to-card">
               <span className="to-card-section-title">SHIPPING INFO</span>
-              
-              {/* <div className="to-shipping-info-block">
-                <p>Delivery Partner: <strong>{orderData.deliveryPartner}</strong></p>
-                <p>Tracking ID: <strong>{orderData.trackingId}</strong> <span className="to-copy-text">COPY</span></p>
-              </div> */}
 
               <div className="to-summary-divider"></div>
               <span className="to-card-section-title">DELIVERY ADDRESS</span>

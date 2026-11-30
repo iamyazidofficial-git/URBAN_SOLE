@@ -5,6 +5,8 @@ import axiosInstance from '../../../utils/axiosInstance'
 import AdminSidebar from "../../../partials/AdminSidebar/AdminSidebar"
 import SearchBar from "../../../partials/SearchBar/SearchBar"
 import { Pencil, Trash2, Power } from "lucide-react"
+import { toast, ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 const ProductManagement = () => {
 
@@ -52,6 +54,7 @@ const handleSearch = (eOrString) => {
         getProducts(currentPage, search)
       }
     } catch (error) {
+      toast.error(error?.response?.data?.message||"Something went wrong")
       console.error("Error toggling status", error)
     }
   }
@@ -95,6 +98,7 @@ const handleSearch = (eOrString) => {
     <>
       <AdminSidebar />
 
+         <ToastContainer position="top-right" autoClose={3000} />
 
         {/*-------------------ADD PRODUCT----------------*/}
 

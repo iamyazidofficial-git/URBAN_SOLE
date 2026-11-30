@@ -1,13 +1,14 @@
 const express = require("express");
 const router = express.Router();
+const { userAuth } = require("../../middleware/user/auth")
 const { 
     getWishlist, 
     addToWishlist, 
     removeFromWishlist 
 } = require("../../controllers/user/wishlist");
 
-router.get("/getWishlist", getWishlist);
-router.post("/addToWishlist", addToWishlist); // ഇവിടെ /addToWishlist എന്ന് തന്നെയാണോ എന്ന് നോക്കുക
-router.post("/removeFromWishlist", removeFromWishlist);
+router.get("/getWishlist",userAuth, getWishlist);
+router.post("/addToWishlist",userAuth, addToWishlist); 
+router.post("/removeFromWishlist",userAuth, removeFromWishlist);
 
 module.exports = router;

@@ -7,6 +7,7 @@ const Variant = require("../models/variant")
 const SubCategory = require("../models/category")
 const cloudinary = require("../config/cloudinary")
 const streamifier = require('streamifier')
+const Order=require("../models/order")
 
 /*--------------------------------UPLOAD PHOTO---------------------------------*/
 
@@ -364,7 +365,7 @@ const getProductService = async (queryParams) => {
       const [total, prods] = await Promise.all([
         Product.countDocuments(filter),
         Product.find(filter)
-          .select('name price offer offerExpiry gender isListed status vartiant brand category description countryOfOrgin')
+          .select('name price offer offerExpiry gender isListed status vartiant brand category description countryOfOrgin averageRating reviews')
           .populate({ path: 'brand', select: 'name isListed' })
           .populate({ path: 'category', select: 'name isListed' })
           .populate({ path: 'vartiant', select: 'colour colourHex inventory images' })
@@ -379,7 +380,7 @@ const getProductService = async (queryParams) => {
       const [total, rawProds] = await Promise.all([
         Product.countDocuments(filter),
         Product.find(filter)
-          .select('name price offer offerExpiry gender isListed status vartiant brand category description countryOfOrgin')
+          .select('name price offer offerExpiry gender isListed status vartiant brand category description countryOfOrgin averageRating reviews')
           .sort(sortQuery)
           .skip(startIndex)
           .limit(limitNum)
@@ -717,9 +718,16 @@ const deleteProductService = async (productId) => {
 /*----------------------------DELETE PRODUCT-----------------------------*/
 
 const toggleStatusService = async (productId) => {
-  const product = await Product.findById(productId)
+  const product = await Product.findById(productId).populate([{path:"category",select:"status"},{path:"brand",select:"status"}])
+  console.log("PROO",product)
   if (!product) {
     throw new Error("Product not found")
+  }
+  if(product.category.status=="InActive"){
+    throw new Error("Cannot be unblock because category is InActive")
+  }
+  if(product.brand.status=="InActive"){
+    throw new Error("Cannot be unblock because brand is InActive")
   }
 
    /***************Main Part***************/
@@ -735,6 +743,78 @@ const toggleStatusService = async (productId) => {
 }
 
 
+
+
+
+
+const getTrendingProductService = async () => {
+const SOLD_ITEM_STATUSES = [
+  "DELIVERED",
+  "RETURN_REQUESTED",
+  "RETURN_REJECTED",
+  "RETURN_APPROVED",
+]
+
+const topSold = await Order.aggregate([
+    { $unwind: "$items" },
+    {
+      $match: {
+        "items.status": { $in: SOLD_ITEM_STATUSES },
+      },
+    },
+    {
+      $group: {
+        _id: "$items.product",
+        totalSold: { $sum: "$items.quantity" },
+      },
+    },
+    { $sort: { totalSold: -1 } },
+    { $limit: 4 },
+  ]);
+
+  if (!topSold.length) {
+    return [];
+  }
+
+  const productIds = topSold.map((entry) => entry._id);
+  const soldMap = new Map(
+    topSold.map((entry) => [String(entry._id), entry.totalSold])
+  );
+
+  // 2. Fetch active & listed product details with populated references
+  const products = await Product.find({
+    _id: { $in: productIds },
+    status: "Active",
+    isListed: true,
+  })
+    .populate("brand", "name")
+    .populate("category", "name")
+    .populate("vartiant")
+    .lean();
+
+  const now = new Date();
+
+  const orderedTrendingProducts = productIds
+    .map((id) => {
+      const product = products.find((p) => String(p._id) === String(id));
+      if (!product) return null;
+
+      const isOfferExpired =
+        product.offerExpiry && new Date(product.offerExpiry) <= now;
+
+      return {
+        ...product,
+        offer: isOfferExpired ? 0 : product.offer,
+        offerExpiry: isOfferExpired ? null : product.offerExpiry,
+        totalSold: soldMap.get(String(id)) || 0,
+      };
+    })
+    .filter(Boolean);
+
+  return orderedTrendingProducts;
+}
+
+
 module.exports = {
   uploadPhotoService,
   addProductService,
@@ -742,5 +822,6 @@ module.exports = {
   getSingleProductService,
   editProductService,
   toggleStatusService,
-  deleteProductService
+  deleteProductService,
+  getTrendingProductService
 } 

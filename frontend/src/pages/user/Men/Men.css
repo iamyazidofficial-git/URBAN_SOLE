@@ -200,9 +200,11 @@ h1, h2, h3, h4, h5, h6 {
 .ms-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid #cfc4c5;
   background-color: #ffffff;
-  overflow: hidden;
+  border: 1px solid #cfc4c5;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ms-image-container {
@@ -210,13 +212,14 @@ h1, h2, h3, h4, h5, h6 {
   aspect-ratio: 4 / 5;
   background-color: #f5f3f3;
   overflow: hidden;
+  margin-bottom: 12px;
+  border: none;
 }
 
 .ms-product-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mix-blend-mode: multiply;
   transition: transform 0.5s ease;
 }
 
@@ -226,73 +229,121 @@ h1, h2, h3, h4, h5, h6 {
 
 .ms-fav-btn {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  background: transparent;
+  top: 12px;
+  right: 12px;
+  background: #ffffff;
   border: none;
-  color: #5d5f5f;
-  cursor: pointer;
-  padding: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  padding: 0;
+  z-index: 2;
+  transition: transform 0.2s ease;
 }
 
 .ms-fav-btn:hover {
-  color: #000000;
+  transform: scale(1.05);
+}
+
+.ms-fav-btn .material-symbols-outlined {
+  font-size: 18px;
 }
 
 .ms-card-body {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 
+    "name price"
+    "category category"
+    "rating rating"
+    "btn btn";
+  row-gap: 4px;
+  column-gap: 8px;
+  align-items: center;
+  padding: 0;
   flex-grow: 1;
 }
 
 .ms-card-name {
-  font-family: 'Archivo Narrow', sans-serif;
-  font-size: 24px;
-  line-height: 32px;
+  grid-area: name;
+  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 4px;
+  font-family: 'Inter', sans-serif;
+  color: #000000;
   text-transform: uppercase;
-}
-
-.ms-card-category {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: #5d5f5f;
-  margin-bottom: 16px;
-  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+  margin: 0;
 }
 
 .ms-card-price {
-  font-size: 16px;
-  line-height: 24px;
+  grid-area: price;
+  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 24px;
+  font-family: 'Inter', sans-serif;
+  color: #000000;
+  white-space: nowrap;
+  text-align: right;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.ms-card-category {
+  grid-area: category;
+  font-size: 11px;
+  color: #5d5f5f;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-family: 'Inter', sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.ms-rating {
+  grid-area: rating;
+  font-size: 12px;
+  color: #000000;
+  margin-top: 2px;
+  margin-bottom: 10px;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.ms-reviews {
+  color: #5d5f5f;
+  font-size: 11px;
+  letter-spacing: 0;
 }
 
 .ms-cart-btn {
-  margin-top: auto;
+  grid-area: btn;
   width: 100%;
   background-color: #000000;
   color: #ffffff;
+  border: none;
+  padding: 10px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.05em;
-  padding: 12px 0;
-  border: 1px solid #000000;
   cursor: pointer;
+  font-family: 'Inter', sans-serif;
   text-transform: uppercase;
-  transition: background-color 0.2s, border-color 0.2s;
+  margin: 0;
+  transition: background-color 0.2s;
 }
 
 .ms-cart-btn:hover {
-  background-color: #5e5e5e;
-  border-color: #5e5e5e;
+  background-color: #303031;
 }
 
 /* Pagination */

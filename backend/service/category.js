@@ -182,40 +182,42 @@ const existingCategory = await Category.findOne({
 
 /*--------------------------------TOGGLE---------------------------------*/
 
-const toggleStatusService=async(params)=>{
+const toggleStatusService = async (params) => {
+  /*******************Validations*******************/
 
-    /*******************Validations*******************/
+  const categoryId = params.id;
+  console.log("CCC", categoryId);
+  if (!categoryId) {
+    throw new Error("Category id not passed");
+  }
+  const existingCategory = await Category.findOne({ _id: categoryId });
+  if (!existingCategory) {
+    throw new Error("Category not exists");
+  }
 
+  /*******************Main Part*******************/
 
-    const categoryId=params.id
-    console.log("CCC",categoryId)
-     if(!categoryId){
-        throw new Error("Category id not passed")
-    }
-    const existingCategory=await Category.findOne({_id:categoryId})
-    if(!existingCategory){
-        throw new Error("Category not exists")
-    }
+  if (existingCategory.status == "Active") {
+    existingCategory.status = "InActive";
+    await existingCategory.save();
+    await Product.updateMany(
+      { category: existingCategory._id },
+      { $set: { status: "InActive" } }
+    );
+  } else {
+    existingCategory.status = "Active";
+    await existingCategory.save();
+    await Product.updateMany(
+      { category: existingCategory._id },
+      { $set: { status: "Active" } }
+    );
+  }
 
-      /*******************Main Part*******************/
-
-    if(existingCategory.status=="Active"){
-        existingCategory.status="InActive"
-        await existingCategory.save()
-        await Product.updateMany({category:existingCategory._id},{$set:{status:"InActive"}})
-    }
-    else{
-        existingCategory.status="Active"
-    }
-
-    await existingCategory.save()
-
-    return{
-        success:true,
-        message:"Toggled user successfully"
-    }
-}
-
+  return {
+    success: true,
+    message: "Toggled user successfully"
+  };
+};
 
 
 

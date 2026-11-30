@@ -79,10 +79,10 @@ const validateAddressData = ({
     throw new Error("Phone number must contain exactly 10 digits");
 
   if (!cleanCity) throw new Error("City is required");
-  if (!/^[A-Za-z ]+$/.test(cleanCity)) throw new Error("City must contain only letters");
+  if (!/^[A-Za-z -]+$/.test(cleanCity)) throw new Error("City must contain only letters");
 
   if (!cleanState) throw new Error("State is required");
-  if (!/^[A-Za-z ]+$/.test(cleanState)) throw new Error("State must contain only letters");
+  if (!/^[A-Za-z -]+$/.test(cleanState)) throw new Error("State must contain only letters");
 
   if (!cleanPostalCode) throw new Error("Postal code is required")
   if (!/^[0-9]{6}$/.test(cleanPostalCode))

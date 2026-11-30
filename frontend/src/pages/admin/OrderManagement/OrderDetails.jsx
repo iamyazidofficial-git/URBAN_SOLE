@@ -500,6 +500,8 @@ const OrderDetails = () => {
     try {
       const activeOrderId = order?._id || orderId;
       const prodId = toggleItem?.product?._id || toggleItem?.product || toggleItem?._id;
+      const size=toggleItem?.size
+      const colour=toggleItem?.colour
 
       if (!activeOrderId || !prodId) {
         toast.error("Item reference not found");
@@ -516,7 +518,7 @@ const OrderDetails = () => {
           return;
         }
 
-        const response = await axiosInstance.patch(`/admin/order/toggleItem/${activeOrderId}/${prodId}`, {
+        const response = await axiosInstance.patch(`/admin/order/toggleItem/${activeOrderId}/${prodId}/${size}/${colour}`, {
           status: status,
           reason: cancellationReason.trim()
         });
@@ -542,7 +544,7 @@ const OrderDetails = () => {
           return;
         }
 
-        const response = await axiosInstance.patch(`/admin/order/toggleItem/${activeOrderId}/${prodId}`, {
+        const response = await axiosInstance.patch(`/admin/order/toggleItem/${activeOrderId}/${prodId}/${size}/${colour}`, {
           status: status,
           reason: rejectReason.trim()
         });
@@ -558,7 +560,7 @@ const OrderDetails = () => {
         return;
       }
 
-      const response = await axiosInstance.patch(`/admin/order/toggleItem/${activeOrderId}/${prodId}`, {
+      const response = await axiosInstance.patch(`/admin/order/toggleItem/${activeOrderId}/${prodId}/${size}/${colour}`, {
         status: status
       });
 

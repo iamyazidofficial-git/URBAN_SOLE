@@ -1,5 +1,5 @@
 const { STATUS_CODES } = require('../../constants/statusCodes');
-const { getProductService, getSingleProductService } = require('../../service/product');
+const { getProductService, getSingleProductService, getTrendingProductService } = require('../../service/product');
 
 const getProducts = async (req, res) => {
   try {
@@ -21,7 +21,27 @@ const getSingleProduct = async (req, res) => {
   }
 };
 
+const getTrendingProducts=async(req,res)=>{
+  try{
+    const response=await getTrendingProductService()
+
+    return res.status(STATUS_CODES.OK).json({
+      success:true,
+      message:"Trending products getted successfully",
+      data:response
+    })
+
+  }catch(error){
+    console.log("Trending:-",error)
+    return res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({
+      success:false,
+      message:error?.message
+    })
+  }
+}
+
 module.exports = {
   getProducts,
-  getSingleProduct
+  getSingleProduct,
+  getTrendingProducts,
 };

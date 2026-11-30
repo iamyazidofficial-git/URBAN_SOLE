@@ -240,61 +240,294 @@
   background-color: #000000;
   color: #ffffff;
 }
+
 /* ================= FULLY ROUNDED PILL BADGE STYLE ================= */
 
 .od-status-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px; /* ഫോട്ടോയിലേതുപോലെ കുറച്ചുകൂടി നല്ല പാഡിംഗ് */
+  padding: 6px 14px;
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 600;
-  border-radius: 50px; /* പൂർണ്ണമായി റൗണ്ടഡ് ആയ പിൽ ഷെയ്പ് കിട്ടാൻ */
+  border-radius: 50px;
   border: none;
   letter-spacing: 0.02em;
-  white-space: nowrap; /* ടെക്സ്റ്റ് ഒരിക്കലും അടുത്ത വരിയിലേക്ക് താഴേക്ക് പോകാതിരിക്കാൻ */
+  white-space: nowrap;
   width: fit-content;
 }
 
-/* 1. PENDING (Soft Yellow/Orange) */
 .od-status-badge.pending {
   background-color: #fef3c7;
   color: #b45309;
 }
 
-/* 2. PLACED / CONFIRMED (Soft Blue) */
 .od-status-badge.placed {
   background-color: #e0f2fe;
   color: #0369a1;
 }
 
-/* 3. SHIPPED (Soft Purple) */
 .od-status-badge.shipped {
   background-color: #ede9fe;
   color: #6d28d9;
 }
 
-/* 4. OUT OF DELIVERY (Soft Orange/Amber) */
 .od-status-badge.out_of_delivery {
   background-color: #ffedd5;
   color: #c2410c;
 }
 
-/* 5. DELIVERED (Soft Green - ഫോട്ടോയിലെ ലുക്കിന് സമാനമായത്) */
 .od-status-badge.delivered {
   background-color: #e6f4ea;
   color: #137333;
 }
 
-/* 6. CANCELLED (Soft Red) */
 .od-status-badge.cancelled {
   background-color: #fee2e2;
   color: #b91c1c;
 }
 
-/* 7. RETURNED (Soft Gray) */
-.od-status-badge.returned {
+.od-status-badge.returned,
+.od-status-badge.return_requested,
+.od-status-badge.return_approved,
+.od-status-badge.return_rejected {
   background-color: #f3f4f6;
   color: #374151;
+}
+
+/* ================= SORT & FILTER TOOLBAR ================= */
+
+.ms-toolbar-right {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ms-sort-text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ms-sort-select-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ms-sort-box-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 8px 34px 8px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+.ms-sort-box-select:hover {
+  border-color: #d1d5db;
+}
+
+.ms-sort-box-select:focus {
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
+}
+
+/* Filter Trigger Box */
+.ms-filter-trigger-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ms-filter-trigger-box:hover {
+  border-color: #d1d5db;
+}
+
+.ms-filter-trigger-box.is-open,
+.ms-filter-trigger-box:focus {
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
+}
+
+.ms-filter-chevron {
+  color: #374151;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.ms-filter-trigger-box.is-open .ms-filter-chevron {
+  transform: rotate(180deg);
+}
+
+/* Filter Popup */
+.ms-filter-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 50;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 25px rgba(17, 24, 39, 0.08);
+  min-width: 270px;
+}
+
+.ms-filter-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ms-filter-popup-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #111827;
+}
+
+.ms-filter-close-btn {
+  background: transparent;
+  border: none;
+  color: #6b7280;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.ms-filter-close-btn:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.ms-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ms-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-filter-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #6b7280;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ms-filter-select-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ms-filter-select {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 8px 34px 8px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.ms-filter-select:hover {
+  border-color: #d1d5db;
+}
+
+.ms-filter-select:focus {
+  border-color: #111827;
+  box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.08);
+}
+
+.ms-filter-popup-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.ms-filter-reset-btn {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-filter-reset-btn:hover {
+  background-color: #f9fafb;
+}
+
+.ms-filter-done-btn {
+  background-color: #111827;
+  color: #ffffff;
+  border: 1px solid #111827;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms-filter-done-btn:hover {
+  background-color: #1f2937;
 }

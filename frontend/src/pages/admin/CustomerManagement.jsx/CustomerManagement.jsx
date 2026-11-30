@@ -173,7 +173,6 @@ const CustomerManagement = () => {
                   <th>CUSTOMER</th>
                   <th>EMAIL</th>
                   <th>JOINED DATE</th>
-                  <th>TOTAL ORDERS</th>
                   <th>STATUS</th>
                   <th>BLOCK</th>
                 </tr>
@@ -218,8 +217,6 @@ const CustomerManagement = () => {
 
                       <td className="cm-email-cell">{customer.email}</td>
                       <td className="cm-date-cell">{customer.joinedDate}</td>
-                      <td className="cm-orders-cell">{customer.totalOrders}</td>
-
                       <td>
                         <span
                           className={`cm-status-badge ${

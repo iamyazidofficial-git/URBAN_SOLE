@@ -6,8 +6,12 @@ import Navbar from '../../../partials/navbar/navbar';
 
 const OrderSuccess = () => {
     const location = useLocation();
-    const { orderId, estimatedDelivery, _id } = location?.state || {};
     const navigate = useNavigate();
+    if(location.state==null){
+      navigate("/user/notfoundpage",{replace:true})
+      return
+    }
+    const { orderId, estimatedDelivery, _id } = location?.state || {};
   return (
     <div className="order-page-wrapper">
       <Navbar />

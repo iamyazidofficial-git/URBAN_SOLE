@@ -4,6 +4,8 @@ import axiosInstance from '../../../utils/axiosInstance';
 import { useNavigate } from 'react-router-dom';
 import Navbar from "../../../partials/navbar/navbar";
 import UserFooter from '../../../partials/UserFooter/UserFooter';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const Orders = () => {
     const [orders, setOrders] = useState([]);
@@ -21,12 +23,18 @@ const Orders = () => {
     };
 
     useEffect(() => {
+        const token=localStorage.getItem("token")
+        if(!token){
+            toast.error("Session expired please login")
+        }
         fetchOrders();
     }, []);
 
     return (
         <div className="ms-page-wrapper">
             <Navbar />
+            <ToastContainer position="top-right" autoClose={3000} />
+
             <div className="ms-main-content">
                 
                 {/* Header Section matching the image */}

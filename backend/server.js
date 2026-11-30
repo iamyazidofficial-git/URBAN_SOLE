@@ -72,6 +72,8 @@ const adminProduct=require("./routes/admin/product")
 const brand=require("./routes/admin/brand")
 const coupon=require("./routes/admin/coupon")
 const adminOrder=require("./routes/admin/order")
+const dashboard=require("./routes/admin/dashboard.js")
+const salesReport=require("./routes/admin/salesReport.js")
 
 /****************************************MAIN PART********************************************/
 
@@ -113,6 +115,8 @@ app.use("/api/admin/product",adminProduct)
 app.use("/api/admin/brand",brand)
 app.use("/api/admin/coupon",coupon)
 app.use("/api/admin/order",adminOrder)
+app.use("/api/admin/dashboard",dashboard)
+app.use("/api/admin/salesReport",salesReport)
 
 const startServer = async () => {
 

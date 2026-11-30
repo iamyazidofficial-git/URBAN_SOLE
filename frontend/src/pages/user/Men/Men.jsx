@@ -384,6 +384,21 @@ const handleConfirmAddToCart = async () => {
                   <span className="ms-card-price"> ₹{product.offer && product.offer > 0 
     ? Math.round(product.price - (product.price * product.offer) / 100) 
     : product.price}</span>
+                  
+                  <div className="ms-rating">
+                    {(() => {
+                      const avg = Number(product.averageRating) || 0;
+                      const count = Array.isArray(product.reviews) ? product.reviews.length : (product.totalReviews || 0);
+                      const starCount = avg > 0 ? Math.min(5, Math.max(1, Math.round(avg))) : 5;
+                      const stars = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+                      return (
+                        <>
+                          {stars} <span className="ms-reviews">({count})</span>
+                        </>
+                      );
+                    })()}
+                  </div>
+    
                   <button 
                     className="ms-cart-btn" 
                     onClick={(e) => handleOpenCartModal(e, product)}

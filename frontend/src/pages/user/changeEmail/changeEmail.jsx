@@ -23,6 +23,12 @@ const ChangeEmail = () => {
 
   const newEmailValue = watch("newEmail", "")
 
+
+  if(!currentEmail){
+    navigate("/user/notfoundpage",{replace:true})
+    return
+  }
+
   const onSubmit = async (data) => {
     try {
       const response = await axiosInstance.put(

@@ -185,36 +185,40 @@ const existingBrand = await Brand.findOne({
 /*--------------------------------TOGGLE BRAND---------------------------------*/
 
 const toggleStatusService = async (params) => {
+  /*******************Validations*******************/
 
-    /*******************Validations*******************/
+  const brandId = params.id;
+  if (!brandId) {
+    throw new Error("Brand id not passed");
+  }
+  const existingBrand = await Brand.findOne({ _id: brandId });
+  if (!existingBrand) {
+    throw new Error("Brand not exists");
+  }
 
-    const brandId = params.id
-    if (!brandId) {
-        throw new Error("Brand id not passed")
-    }
-    const existingBrand = await Brand.findOne({ _id: brandId })
-    if (!existingBrand) {
-        throw new Error("Brand not exists")
-    }
+  /*******************Main Part*******************/
 
-    if (existingBrand.status === "Active") {
-        existingBrand.status = "InActive"
-     
-          /*******************Main Part*******************/
+  if (existingBrand.status === "Active") {
+    existingBrand.status = "InActive";
+    await existingBrand.save();
+    await Product.updateMany(
+      { brand: existingBrand._id },
+      { $set: { status: "InActive" } }
+    );
+  } else {
+    existingBrand.status = "Active";
+    await existingBrand.save();
+    await Product.updateMany(
+      { brand: existingBrand._id },
+      { $set: { status: "Active" } }
+    );
+  }
 
-        await Product.updateMany({brand:existingBrand._id},{$set:{status:"InActive"}})
-        await existingBrand.save()
-    } else {
-        existingBrand.status = "Active"
-    }
-
-    await existingBrand.save()
-
-    return {
-        success: true,
-        message: "Toggled brand status successfully"
-    }
-}
+  return {
+    success: true,
+    message: "Toggled brand status successfully"
+  };
+};
 
 
 

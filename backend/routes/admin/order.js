@@ -6,6 +6,6 @@ const {getOrder,orderDetails,toggleStatus,toggleItem}=require("../../controllers
 router.get("/getOrder",getOrder)
 router.get("/orderDetails/:id",orderDetails)
 router.patch("/toggleStatus/:id",toggleStatus)
-router.patch("/toggleItem/:orderId/:itemId",toggleItem)
+router.patch("/toggleItem/:orderId/:itemId/:size/:colour",toggleItem)
 
 module.exports = router

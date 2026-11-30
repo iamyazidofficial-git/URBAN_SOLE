@@ -3,6 +3,8 @@ import "./Referrals.css";
 import Navbar from "../../../partials/navbar/navbar";
 import UserFooter from "../../../partials/UserFooter/UserFooter";
 import axiosInstance from "../../../utils/axiosInstance";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const Referrals = () => {
   const [referralData, setReferralData] = useState({
@@ -14,6 +16,10 @@ const Referrals = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const token=localStorage.getItem("token")
+    if(!token){
+      toast.error("Session expired please login")
+    }
     const fetchReferralDetails = async () => {
       try {
         const response = await axiosInstance.get("/user/referral/getDetails");
@@ -41,6 +47,7 @@ const Referrals = () => {
   return (
     <div className="mr-page-wrapper">
       <Navbar />
+      <ToastContainer position="top-right" autoClose={3000} />
 
       <main className="mr-main-content">
         <div className="mr-container">
