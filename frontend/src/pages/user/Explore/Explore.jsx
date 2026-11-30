@@ -1,6 +1,6 @@
 import React from 'react';
 import './Explore.css';
-import Navbar from '../../../partials/navbar/navbar';
+import Navbar from '../../../partials/navbar/Navbar.jsx';
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 
 const Explore = ({ onBackToHome }) => {
