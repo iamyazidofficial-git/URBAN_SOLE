@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './Reviews.css';
-import Navbar from '../../../partials/navbar/navbar';
+import Navbar from '../../../partials/navbar/Navbar.jsx';
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 import axiosInstance from '../../../utils/axiosInstance';
 import { toast, ToastContainer } from 'react-toastify';

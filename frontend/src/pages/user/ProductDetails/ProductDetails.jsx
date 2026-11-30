@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import './ProductDetails.css'
-import Navbar from '../../../partials/navbar/navbar'
+import Navbar from '../../../partials/navbar/Navbar.jsx'
 import UserFooter from '../../../partials/UserFooter/UserFooter'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'

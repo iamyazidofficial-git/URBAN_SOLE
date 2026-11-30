@@ -2,7 +2,7 @@ import React from 'react';
 import './OrderSuccess.css';
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../../../partials/navbar/navbar';
+import Navbar from '../../../partials/navbar/Navbar.jsx';
 
 const OrderSuccess = () => {
     const location = useLocation();

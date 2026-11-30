@@ -1,6 +1,6 @@
 import React from 'react';
 import './NotFoundPage.css';
-import Navbar from '../../../partials/navbar/navbar';
+import Navbar from '../../../partials/navbar/Navbar.jsx';
 
 const NotFoundPage = ({ onBackToHome }) => {
   const handleHomeClick = (e) => {

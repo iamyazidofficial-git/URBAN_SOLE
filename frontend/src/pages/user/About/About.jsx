@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../../../partials/navbar/navbar"
+import Navbar from "../../../partials/navbar/Navbar.jsx"
 import UserFooter from "../../../partials/UserFooter/UserFooter";
 import "./About.css";
 

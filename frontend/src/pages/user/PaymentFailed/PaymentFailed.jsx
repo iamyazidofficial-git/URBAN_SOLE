@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../utils/axiosInstance';
 import { toast } from 'react-toastify';
 import { loadRazorpayScript } from '../../../utils/loadRazorpay';
-import Navbar from '../../../partials/navbar/navbar';
+import Navbar from '../../../partials/navbar/Navbar.jsx';
 
 const PaymentFailed = () => {
   const location = useLocation();

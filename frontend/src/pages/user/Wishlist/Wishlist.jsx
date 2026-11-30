@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./Wishlist.css";
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import UserFooter from "../../../partials/UserFooter/UserFooter";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchWishlist, removeFromWishlist } from "../../../redux/slices/wishlistSlice";

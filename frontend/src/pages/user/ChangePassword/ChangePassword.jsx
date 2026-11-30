@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./ChangePassword.css";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import axiosInstance from "../../../utils/axiosInstance";
 import Loader from "../../../partials/Loader/Loader";
 

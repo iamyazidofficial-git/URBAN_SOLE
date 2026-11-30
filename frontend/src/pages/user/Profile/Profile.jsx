@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import "./Profile.css";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import axiosInstance from "../../../utils/axiosInstance";
 import Loader from "../../../partials/Loader/Loader";
 import { toast, ToastContainer } from 'react-toastify';
