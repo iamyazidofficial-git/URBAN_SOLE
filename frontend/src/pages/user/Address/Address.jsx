@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import axiosInstance from "../../../utils/axiosInstance";
 import "./Address.css";
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import Loader from "../../../partials/Loader/Loader";
 import UserFooter from "../../../partials/UserFooter/UserFooter";
 

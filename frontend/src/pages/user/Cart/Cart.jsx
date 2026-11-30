@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './Cart.css';
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 import { useNavigate } from 'react-router-dom';
 import { increment, decrement, removeFromCart, getCart } from '../../../redux/slices/cartSlice';

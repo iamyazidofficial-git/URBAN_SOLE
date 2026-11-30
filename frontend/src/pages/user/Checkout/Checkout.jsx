@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import "./Checkout.css";
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import UserFooter from "../../../partials/UserFooter/UserFooter";
 import axiosInstance from "../../../utils/axiosInstance";
 import { useLocation } from "react-router-dom";

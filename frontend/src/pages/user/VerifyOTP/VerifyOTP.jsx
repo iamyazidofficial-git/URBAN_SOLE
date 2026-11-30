@@ -4,7 +4,7 @@ import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { signIn } from "../../../redux/slices/authSlice";
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import axiosInstance from "../../../utils/axiosInstance";
 import { Loader } from "lucide-react";
 import UserFooter from "../../../partials/UserFooter/UserFooter";

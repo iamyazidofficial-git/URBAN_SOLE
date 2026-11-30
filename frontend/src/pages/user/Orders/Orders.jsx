@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import './Orders.css';
 import axiosInstance from '../../../utils/axiosInstance';
 import { useNavigate } from 'react-router-dom';
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';

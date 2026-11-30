@@ -1,6 +1,6 @@
 import React, { useState,useEffect } from 'react';
 import './TrackOrder.css';
-import Navbar from "../../../partials/navbar/navbar";
+import Navbar from "../../../partials/navbar/Navbar.jsx";
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axiosInstance from '../../../utils/axiosInstance';

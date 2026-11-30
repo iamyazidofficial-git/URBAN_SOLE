@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import './Women.css'
-import Navbar from "../../../partials/navbar/navbar"
+import Navbar from "../../../partials/navbar/Navbar.jsx"
 import UserFilter from "../../../partials/UserFilter/UserFilter"
 import UserFooter from '../../../partials/UserFooter/UserFooter'
 import axiosInstance from '../../../utils/axiosInstance'
