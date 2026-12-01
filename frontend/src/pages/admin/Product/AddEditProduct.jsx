@@ -591,13 +591,13 @@ const AddEditProduct = () => {
                 )}
               </div>
 
-              <div className="aep-field">
+              {type=="add"&&(<div className="aep-field">
                 <label className="aep-label">Status</label>
                 <select className="aep-select" {...register("status")}>
                   <option value="Active">Active</option>
                   <option value="InActive">InActive</option>
                 </select>
-              </div>
+              </div>)}
             </div>
 
             <div className="aep-row-2">

@@ -2,7 +2,12 @@ import React from 'react';
 import './OrderSuccess.css';
 import { useLocation } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+<<<<<<< HEAD
 import Navbar from '../../../partials/navbar/Navbar.jsx';
+=======
+import Navbar from '../../../partials/navbar/navbar';
+import UserFooter from '../../../partials/UserFooter/UserFooter';
+>>>>>>> 18b1861 (Order management bugs solved)
 
 const OrderSuccess = () => {
     const location = useLocation();
@@ -13,6 +18,7 @@ const OrderSuccess = () => {
     }
     const { orderId, estimatedDelivery, _id } = location?.state || {};
   return (
+    <>
     <div className="order-page-wrapper">
       <Navbar />
       <div className="order-success-container">
@@ -74,6 +80,8 @@ Thank you for shopping with Urban Sole. Order ID:{orderId}</p>
       </div>
     </div>
     </div>
+    <UserFooter/>
+    </>
   );
 };
 

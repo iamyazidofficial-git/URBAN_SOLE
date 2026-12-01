@@ -1,5 +1,10 @@
+/*******************************************IMPORTS***********************************************/
+
 const { STATUS_CODES } = require("../../constants/statusCodes")
 const {getOrderService,orderDetailsService,toggleStatusService,toggleItemService}=require("../../service/order")
+
+
+/*--------------------------------GET ORDERS---------------------------------*/
 
 const getOrder=async(req,res)=>{
     console.log("HELLO")
@@ -20,6 +25,11 @@ const getOrder=async(req,res)=>{
     }
 }
 
+
+
+
+/*--------------------------------ORDER DETAILS---------------------------------*/
+
 const orderDetails=async(req,res)=>{
     try{
         const response=await orderDetailsService(req.params)
@@ -36,6 +46,10 @@ const orderDetails=async(req,res)=>{
     }
 }
 
+
+
+
+/*--------------------------------ORDER TOGGLE---------------------------------*/
 
 const toggleStatus=async(req,res)=>{
     try{
@@ -54,6 +68,9 @@ const toggleStatus=async(req,res)=>{
 }
 
 
+
+
+/*--------------------------------ITEM TOGGLE---------------------------------*/
 
 const toggleItem=async(req,res)=>{
     try{

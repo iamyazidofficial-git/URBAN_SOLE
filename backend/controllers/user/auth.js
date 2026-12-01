@@ -232,7 +232,7 @@ const resetPassword = async (req, res) => {
     const { email, password } = req.body
     const cleanEmail = email?.trim()
     const cleanPassword = password?.trim()
-    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/
+    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)/;
 
   /*************************Validation 1***********************/
 
@@ -242,18 +242,21 @@ const resetPassword = async (req, res) => {
         message: "Email is required",
       })
     }
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be atleast 6",
-      })
-    }
-    if (!passwordRegex.test(cleanPassword)) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be contain atleast one letter and one number",
-      })
-    }
+
+    if (!cleanPassword || cleanPassword.replace(/\s/g, "").length < 6) {
+  return res.status(400).json({
+    success: false,
+    message: "Password must contain at least 6 characters",
+  });
+}
+
+if (!passwordRegex.test(cleanPassword)) {
+  return res.status(400).json({
+    success: false,
+    message: "Password must contain atleast one letter and number",
+  });
+}
+
     const hashedPassword = await bycrypt.hash(cleanPassword, 10)
 
     const existingUser=User.findOne({email:cleanEmail})

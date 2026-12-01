@@ -190,9 +190,8 @@ const AddressFormFields = ({
   );
 };
 
-// ==========================================
-// MAIN CHECKOUT COMPONENT
-// ==========================================
+
+
 export default function Checkout() {
   const [orderData, setOrderData] = useState("");
   const [allAddresses, setAllAddresses] = useState([]);
@@ -428,6 +427,8 @@ export default function Checkout() {
   };
 
 
+
+
   const getCheckout = async (couponOverride) => {
     const activeCoupon = couponOverride !== undefined ? couponOverride : selectedCoupon;
     try {
@@ -439,10 +440,7 @@ export default function Checkout() {
         },
       });
       if (response.data?.success === true) {
-        console.log("CHECKOUT RESPONSE:", response.data.data);
-        console.log("COUPON DISCOUNT:", response.data.data.couponDiscount);
-        console.log("TOTAL AMOUNT:", response.data.data.totalAmount);
-
+    
         setOrderData(response.data.data);
         setCoupons(response.data?.coupons || []);
       }
