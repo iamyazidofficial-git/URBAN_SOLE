@@ -154,21 +154,21 @@ const Signup = () => {
 
               <div className="password-wrapper">
                 <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Create a password"
-                  {...register("password", {
-                    required: "Password is required",
-                    minLength: {
-                      value: 6,
-                      message: "Password must be at least 6 characters",
-                    },
-                    pattern: {
-                      value: /^(?=.*[a-zA-Z])(?=.*\d).+$/,
-                      message:
-                        "Password must contain at least one letter and one number",
-                    },
-                  })}
-                />
+  type={showPassword ? "text" : "password"}
+  maxLength={25}
+  placeholder="Create a password"
+  {...register("password", {
+    required: "Password is required",
+    validate: (value) =>
+      value.replace(/\s/g, "").length >= 6 ||
+      "Password must contain at least 6 characters",
+    pattern: {
+      value: /^(?=.*[a-zA-Z])(?=.*\d).+$/,
+      message:
+        "Password must contain at least one letter and one number",
+    },
+  })}
+/>
 
                 <button
                   type="button"

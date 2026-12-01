@@ -145,23 +145,22 @@ export default function ChangePassword() {
             <label htmlFor="newPassword">NEW PASSWORD</label>
             <div className="input-wrapper">
               <input
-                type={showPassword.new ? "text" : "password"}
-                id="newPassword"
-                placeholder="Enter new password"
-                className={errors.newPassword ? "input-error" : ""}
-                {...register("newPassword", {
-                  required: "New password is required",
-                  minLength: {
-                    value: 6,
-                    message: "Password must be at least 6 characters long",
-                  },
-                  pattern: {
-                    value: /^(?=.*[A-Za-z])(?=.*\d)/,
-                    message:
-                      "Password must contain at least one letter and one number",
-                  },
-                })}
-              />
+  type={showPassword.new ? "text" : "password"}
+  id="newPassword"
+  placeholder="Enter new password"
+  className={errors.newPassword ? "input-error" : ""}
+  {...register("newPassword", {
+    required: "New password is required",
+    validate: (value) =>
+      value.replace(/\s/g, "").length >= 6 ||
+      "Password must contain at least 6 characters",
+    pattern: {
+      value: /^(?=.*[A-Za-z])(?=.*\d)/,
+      message:
+        "Password must contain at least one letter and one number",
+    },
+  })}
+/>
               <button
                 type="button"
                 className="toggle-visibility"

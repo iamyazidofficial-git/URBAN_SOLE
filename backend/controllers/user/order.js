@@ -8,6 +8,8 @@ const {
 } = require("../../service/order.js");
 const jwt = require("jsonwebtoken");
 
+
+
 const getOrder = async (req, res) => {
   try {
     const token = req.headers.authorization.split(" ")[1];
@@ -72,9 +74,6 @@ const cancelOrder = async (req, res) => {
 
 
 
-
-
-
 const cancelProduct = async (req, res) => {
   try {
     const response=await cancelProductService(req.params,req.body)
@@ -90,12 +89,6 @@ const cancelProduct = async (req, res) => {
     });
   }
 };
-
-
-
-
-
-
 
 
 
@@ -119,12 +112,6 @@ const returnOrder = async (req, res) => {
 
 
 
-
-
-
-
-
-
 const returnProduct = async (req, res) => {
   try {
     const response=await returnProductService(req.params,req.body)
@@ -140,5 +127,6 @@ const returnProduct = async (req, res) => {
     });
   }
 };
+
 
 module.exports = { getOrder, trackOrder,cancelOrder,cancelProduct,returnOrder,returnProduct};

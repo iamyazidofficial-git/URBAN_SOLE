@@ -157,11 +157,7 @@ const changePasswordService = async (userId, currentPassword, newPassword) => {
     throw new Error("Password must contain at least one letter and one number")
   }
 
-  const hashedPassword = await bcrypt.hash(cleanPassword, 10)
-
   /*************************MAIN PART***********************/
-
-  await User.updateOne({ _id: userId }, { $set: { password: hashedPassword } })
 
   return { newPassword: cleanPassword }
 }

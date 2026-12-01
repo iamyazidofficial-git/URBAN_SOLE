@@ -1,3 +1,5 @@
+/***************************************IMPORTS*****************************************/
+
 const Coupon = require("../models/coupon")
 const Product = require("../models/product")
 const Address = require("../models/address.js")
@@ -11,8 +13,9 @@ const WalletTransaction = require("../models/walletTransaction.js")
 const { processWalletTransactionService } = require("../service/wallet.js")
 const mongoose = require("mongoose")
 const nodeCrypto = require("crypto");
-
 const Razorpay = require("razorpay");
+
+/*---------------------------------RAZORY PAY------------------------------*/
 
 const getRazorpayCredentials = () => {
     const key_id = (process.env.RAZORPAY_KEY_ID || "rzp_test_TyBdnHhmwVXFOs").trim();
@@ -24,6 +27,12 @@ const getRazorpayInstance = () => {
     const { key_id, key_secret } = getRazorpayCredentials();
     return new Razorpay({ key_id, key_secret });
 };
+
+
+
+
+
+/*-------------------------------FIND COUPON-------------------------------*/
 
 const findCoupon = async (selectedCoupon, userId = null) => {
     if (!selectedCoupon) return null;
@@ -54,11 +63,16 @@ const findCoupon = async (selectedCoupon, userId = null) => {
 
 
 
+
+
+/*---------------------------------PRICE CALCULATION------------------------------*/
+
 const calculateOrderPricing = (productData, readyCoupon) => {
+
     let subTotal = 0;
     const taxPercentage = 18;
 
-    console.log("PRRROR", productData)
+    /*********************Each Item*******************/
 
     const processedItems = (productData || []).map((rawItem) => {
         let unitPrice = Number(rawItem.price) || 0;
@@ -81,7 +95,9 @@ const calculateOrderPricing = (productData, readyCoupon) => {
         };
     });
 
-    subTotal = Number(subTotal.toFixed(2));
+    subTotal = Number(subTotal.toFixed(2))
+
+    /**********************Coupon*******************/
 
     let couponDiscount = 0;
     if (readyCoupon) {
@@ -106,6 +122,8 @@ const calculateOrderPricing = (productData, readyCoupon) => {
     const taxableAmount = Math.max(0, subTotal - couponDiscount);
     const tax = Number(((taxableAmount * taxPercentage) / 100).toFixed(2));
 
+    /**********************Shipping Charge*******************/
+
     let shippingCharge = 0;
     if (subTotal < 4000) {
         if (subTotal < 1000) {
@@ -119,6 +137,8 @@ const calculateOrderPricing = (productData, readyCoupon) => {
 
     const totalAmount = Number((taxableAmount + tax + shippingCharge).toFixed(2));
 
+    /**********************Items discount & tax finding*******************/
+
     processedItems.forEach((item) => {
         const proportion = subTotal > 0 ? (item.lineTotal / subTotal) : 0;
         const itemDiscount = Number((couponDiscount * proportion).toFixed(2));
@@ -127,6 +147,8 @@ const calculateOrderPricing = (productData, readyCoupon) => {
         item.discount = itemDiscount;
         item.itemTotal = Number((item.lineTotal - itemDiscount + itemTax).toFixed(2));
     });
+
+    /**********************Main Part*******************/
 
     return {
         subTotal,
@@ -139,8 +161,16 @@ const calculateOrderPricing = (productData, readyCoupon) => {
     };
 };
 
+
+
+
+
+/*---------------------------------FETCH CHECKOUT------------------------------*/
+
 const fetchCheckoutService = async (productData, selectedCoupon, type, userId = null) => {
     let itemsToProcess = Array.isArray(productData) ? [...productData] : [];
+
+    /**********************Product Getting and Finding*******************/
 
     if (itemsToProcess.length > 0) {
         const productIds = itemsToProcess.map(i => i.product || i._id).filter(Boolean);
@@ -168,6 +198,8 @@ const fetchCheckoutService = async (productData, selectedCoupon, type, userId = 
     const readyCoupon = await findCoupon(selectedCoupon, userId);
     const pricing = calculateOrderPricing(itemsToProcess, readyCoupon);
 
+    /**********************Main Part*******************/
+
     return {
         subTotal: pricing.subTotal,
         taxPercentage: pricing.taxPercentage,
@@ -184,10 +216,15 @@ const fetchCheckoutService = async (productData, selectedCoupon, type, userId = 
 
 
 
+
+
+
+/*--------------------------------PLACE ORDER-------------------------------*/
+
 const placeOrderService = async (orderData) => {
     const { productData, payment, address, coupon, userId, type } = orderData
 
-    console.log("DDD", productData)
+    /*********************Validations********************/
 
     if (!userId) {
         throw new Error("Session expired please login")
@@ -230,6 +267,8 @@ const placeOrderService = async (orderData) => {
         }
     }
 
+    /*********************Proccess Items*******************/
+
     let itemsToProcess = Array.isArray(productData) ? [...productData] : [];
     if (itemsToProcess.length > 0) {
         const productIds = itemsToProcess.map(i => i.product || i._id).filter(Boolean);
@@ -254,9 +293,10 @@ const placeOrderService = async (orderData) => {
         }
     }
 
+    /*********************Calculate OrderPricing*******************/
+
     const pricing = calculateOrderPricing(itemsToProcess, couponObject);
 
-    // Verify wallet balance upfront before altering inventory
     let userWallet = null;
     if (paymentMethod === "WALLET") {
         userWallet = await Wallet.findOne({ user: userId });
@@ -267,7 +307,8 @@ const placeOrderService = async (orderData) => {
 
     const orderItems = [];
 
-    // Check and deduct inventory exactly once
+    /*******************Setting for Order Object******************/
+
     for (const item of pricing.processedItems) {
         const productId = item.product || item._id;
         const productName = item.productName || item.name;
@@ -290,6 +331,8 @@ const placeOrderService = async (orderData) => {
         const itemSize = Number(item.size);
         const itemQuantity = Number(item.quantity) || 1;
 
+        /*******************Stock Managing******************/
+
         if (paymentMethod === "CASHONDELIVERY" || paymentMethod === "WALLET") {
             const updatedVariant = await Variant.findOneAndUpdate(
                 {
@@ -310,12 +353,13 @@ const placeOrderService = async (orderData) => {
                 throw new Error(`${productName || 'Product'} is out of stock for size ${item.size}`);
             }
         } else {
-            // For RAZORPAY (pending payment), verify stock availability without deducting yet
             const invItem = itemVariant.inventory?.find(i => Number(i.size) === itemSize);
             if (!invItem || invItem.quantity < itemQuantity) {
                 throw new Error(`${productName || 'Product'} is out of stock for size ${item.size}`);
             }
         }
+
+        /*******************Object Setting******************/
 
         orderItems.push({
             product: productId,
@@ -331,6 +375,7 @@ const placeOrderService = async (orderData) => {
         });
     }
 
+    /*******************Final Part******************/
 
     const shippingAddress = await Address.findOne({ _id: address }).select("fullName phoneNumber streetAddress apartment city state postalCode addressType")
 
@@ -349,8 +394,6 @@ const placeOrderService = async (orderData) => {
 
     const orderId = generateOrderId()
 
-
-
     const orderDate = new Date();
     const estimatedDelivery = new Date(orderDate);
 
@@ -368,10 +411,9 @@ const placeOrderService = async (orderData) => {
 
     const formattedDate = `${startDay}–${endDay} ${month} ${year}`;
 
-    console.log(formattedDate);
 
+    /*******************Razorpay Order******************/
 
-    // Razorpay order creation
     let razorpayOrder = null;
     if (paymentMethod === "RAZORPAY") {
         const options = {
@@ -388,6 +430,8 @@ const placeOrderService = async (orderData) => {
             throw new Error(error?.error?.description || error?.message || "Payment Failed");
         }
     }
+
+        /*******************Main Part******************/
 
     const orderedData = {
         orderId: orderId,
@@ -420,7 +464,6 @@ const placeOrderService = async (orderData) => {
         orderStatus: (paymentMethod === "WALLET" || paymentMethod === "CASHONDELIVERY") ? "PLACED" : "PENDING"
     };
 
-    // Deduct wallet if wallet payment
     if (paymentMethod === "WALLET" && userWallet) {
         userWallet.balance = Number((userWallet.balance - pricing.totalAmount).toFixed(2));
         await userWallet.save();
@@ -438,7 +481,6 @@ const placeOrderService = async (orderData) => {
 
     const newOrder = await Order.create(orderedData);
 
-    // If coupon used in COD/WALLET (order placed immediately), update coupon
     if (couponObject && (paymentMethod === "CASHONDELIVERY" || paymentMethod === "WALLET")) {
         const uId = userId?._id || userId;
         const exists = couponObject.usedBy?.some(u => u?.toString() === uId?.toString());
@@ -458,7 +500,6 @@ const placeOrderService = async (orderData) => {
     }
 
 
-
     if (type == "cart") {
         const cart = await Cart.findOne({ user: user._id })
         if (cart) {
@@ -466,7 +507,6 @@ const placeOrderService = async (orderData) => {
             await cart.save()
         }
     }
-
 
 
     const orderDetails = {
@@ -486,8 +526,12 @@ const placeOrderService = async (orderData) => {
 
 
 
+/*--------------------------------GET ORDER-------------------------------*/
 
 const getOrderService = async (role = "user", userId, query = {}) => {
+
+    /*******************User or Admin******************/
+
   if (role === "user") {
     const orders = await Order.find({ user: userId }).sort({ createdAt: -1 });
     return orders || [];
@@ -520,6 +564,7 @@ const getOrderService = async (role = "user", userId, query = {}) => {
 
     const filterCondition = filters.length > 0 ? { $and: filters } : {};
 
+    /*******************Sorting******************/
 
     let sortOption = { createdAt: -1 };
 switch (query?.sort) {
@@ -539,6 +584,8 @@ switch (query?.sort) {
     sortOption = { createdAt: -1 };
     break;
 }
+
+        /*******************Main Part******************/
 
     const page = Math.max(1, parseInt(query?.page, 10) || 1);
     const limit = Math.max(1, parseInt(query?.limit, 10) || 8);
@@ -562,8 +609,14 @@ switch (query?.sort) {
   }
 
   return [];
-};
+}
 
+
+
+
+
+
+/*--------------------------------Track Order-------------------------------*/
 
 const trackOrderService = async (params) => {
     const orderId = params?.orderId
@@ -584,6 +637,11 @@ const trackOrderService = async (params) => {
 
 
 
+
+
+
+/*--------------------------------ORDER DETAILS-------------------------------*/
+
 const orderDetailsService = async (params) => {
 
     const orderId = params?.id
@@ -603,6 +661,11 @@ const orderDetailsService = async (params) => {
 }
 
 
+
+
+
+
+/*--------------------------------STOCK RESTORING-------------------------------*/
 
 const restoreItemStock = async (item) => {
     try {
@@ -637,7 +700,14 @@ const restoreItemStock = async (item) => {
     } catch (err) {
         console.error("Error restoring stock for item:", item.productName || item._id, err);
     }
-};
+}
+
+
+
+
+
+
+/*--------------------------------REFUND PROCESS-------------------------------*/
 
 const getItemReturnRefundAmount = (order, item) => {
     const subTotal = Number(order.pricing?.subTotal) || 0;
@@ -649,7 +719,6 @@ const getItemReturnRefundAmount = (order, item) => {
         const proportion = lineTotal / subTotal;
         const itemCouponDiscount = totalCouponDiscount * proportion;
         const itemTax = totalTax * proportion;
-        // item price + distributed tax - distributed coupon discount (shipping charge excluded)
         const netAmount = Math.max(0, lineTotal - itemCouponDiscount + itemTax);
         return Number(netAmount.toFixed(2));
     }
@@ -661,10 +730,15 @@ const getItemReturnRefundAmount = (order, item) => {
     return Number(lineTotal.toFixed(2));
 };
 
+
+
+
+
+/*--------------------------CORRECTING ORDER STATUS---------------------------*/
+
 const checkAndSyncOrderStatus = (order) => {
     if (!order.items || order.items.length === 0) return;
 
-    // Case 3: if all items are "CANCELLED", the order status must be "CANCELLED"
     const allCancelled = order.items.every(item => item.status === "CANCELLED");
     if (allCancelled) {
         order.orderStatus = "CANCELLED";
@@ -705,7 +779,17 @@ const checkAndSyncOrderStatus = (order) => {
     }
 };
 
+
+
+
+
+
+/*--------------------------------ORDER STATUS TOGGLE-------------------------------*/
+
 const toggleStatusService = async (params, body) => {
+
+    /*******************Validations******************/
+
     const orderId = params.id;
     const status = body?.status?.trim();
     const reason = (body?.reason || "").trim();
@@ -759,6 +843,8 @@ const toggleStatusService = async (params, body) => {
 
     const date = new Date();
 
+    /*******************Cancellation******************/
+
     if (status === "CANCELLED") {
         if (!reason || reason.length < 8) {
             throw new Error("Cancellation reason must be at least 8 characters");
@@ -795,7 +881,6 @@ const toggleStatusService = async (params, body) => {
             }
         }
 
-        // Refund if Razorpay or Wallet and order is paid
         if (isPrepaidOrWallet && isPaid) {
             const alreadyRefunded = Number(order.payment?.refundedAmount) || 0;
             const refundAmount = Math.max(0, Number((order.pricing.totalAmount - alreadyRefunded).toFixed(2)));
@@ -813,7 +898,6 @@ const toggleStatusService = async (params, body) => {
                 order.refundStatus = "REFUNDED";
             }
         } else {
-            // CASH_ON_DELIVERY or unpaid: no refund
             order.refundStatus = "NONE";
             if (!order.payment.refundedAmount) {
                 order.payment.refundedAmount = 0;
@@ -821,6 +905,9 @@ const toggleStatusService = async (params, body) => {
         }
         order.orderStatus = "CANCELLED";
     }
+
+        /*******************Rejecting******************/
+
     else if (status === "RETURN_REJECTED") {
         if (!reason || reason.length < 8) {
             throw new Error("Rejection reason must be at least 8 characters");
@@ -839,6 +926,9 @@ const toggleStatusService = async (params, body) => {
         });
         order.orderStatus = "RETURN_REJECTED";
     }
+
+        /*******************Approving******************/
+
     else if (status === "RETURN_APPROVED") {
         order.returnInfo = order.returnInfo || {};
         order.returnInfo.approvedAt = date;
@@ -852,6 +942,9 @@ const toggleStatusService = async (params, body) => {
         order.orderStatus = "RETURN_APPROVED";
         // NOTE: Refund only after the status "RETURNED"!
     }
+
+        /*******************Returning******************/
+
     else if (status === "RETURNED") {
         order.returnInfo = order.returnInfo || {};
         order.returnInfo.returnedAt = date;
@@ -899,7 +992,13 @@ const toggleStatusService = async (params, body) => {
 
         order.orderStatus = "RETURNED";
     }
+
+        /*******************Other Status******************/
+
     else {
+
+        /*******************Delivering******************/
+
         order.orderStatus = status;
         if (status === "DELIVERED") {
             order.deliveredAt = date;
@@ -916,6 +1015,8 @@ const toggleStatusService = async (params, body) => {
 
         }
 
+         /*******************Shipping******************/
+
         else if (status=="SHIPPED"){
               const items = order.items.filter(item =>
             ["PLACED"].includes(item.status)
@@ -927,6 +1028,8 @@ const toggleStatusService = async (params, body) => {
             item.statusTimeline.push({ status, at: date });
         });
         }
+
+        /*******************Out Of Delivery******************/
 
         else if(status=="OUT_OF_DELIVERY"){
                const items = order.items.filter(item =>
@@ -941,6 +1044,8 @@ const toggleStatusService = async (params, body) => {
         }
     }
 
+    /*******************Syncing******************/
+
     checkAndSyncOrderStatus(order);
     await order.save();
 
@@ -948,6 +1053,13 @@ const toggleStatusService = async (params, body) => {
         success: true
     };
 };
+
+
+
+
+
+
+/*--------------------------------CANCEL ORDER-------------------------------*/
 
 const cancelOrderService = async (params, body) => {
     const orderId = params.orderId || params.id;
@@ -1041,6 +1153,13 @@ const cancelOrderService = async (params, body) => {
         success: true
     };
 };
+
+
+
+
+
+
+/*--------------------------------CANCEL PRODUCT------------------------------*/
 
 const cancelProductService = async (params, body) => {
     const orderId = params.orderId;
@@ -1163,6 +1282,13 @@ const cancelProductService = async (params, body) => {
     };
 };
 
+
+
+
+
+
+/*--------------------------------RETURN ORDER-------------------------------*/
+
 const returnOrderService = async (params, body) => {
     const orderId = params.orderId;
     const reason = (body?.reason || params?.reason || "").trim();
@@ -1172,7 +1298,7 @@ const returnOrderService = async (params, body) => {
     }
     if (!reason) {
         throw new Error("Reason is not passed");
-    }
+    } 
 
     const order = await Order.findOne({ _id: orderId });
     if (!order) {
@@ -1202,7 +1328,6 @@ const returnOrderService = async (params, body) => {
     order.orderStatus = "RETURN_REQUESTED";
     order.returnInfo = { ...order.returnInfo, reason, requestedAt: date };
 
-    // NOTE: Refund only after the status "RETURNED" (by Admin)
     checkAndSyncOrderStatus(order);
     await order.save();
 
@@ -1210,6 +1335,14 @@ const returnOrderService = async (params, body) => {
         success: true
     };
 };
+
+
+
+
+
+
+
+/*--------------------------------RETURN PRODUCT-------------------------------*/
 
 const returnProductService = async (params, body) => {
     const orderId = params.orderId;
@@ -1257,7 +1390,6 @@ const returnProductService = async (params, body) => {
     item.returnInfo.reason = reason;
     item.returnInfo.requestedAt = date;
 
-    // NOTE: Refund only after the status "RETURNED" (by Admin)
     checkAndSyncOrderStatus(order);
     await order.save();
 
@@ -1266,7 +1398,18 @@ const returnProductService = async (params, body) => {
     };
 };
 
+
+
+
+
+
+
+/*--------------------------------TOGGLE STATUS ITEM-------------------------------*/
+
 const toggleItemService = async (params, body) => {
+
+    /*******************Validations******************/
+
     const orderId = params.orderId;
     const itemId = params.itemId;
     const size=params.size
@@ -1335,6 +1478,8 @@ const toggleItemService = async (params, body) => {
 
     const date = new Date();
 
+    /*******************Cancellation******************/
+
     if (status === "CANCELLED") {
         if (!reason || reason.length < 8) {
             throw new Error("Cancellation reason must be at least 8 characters");
@@ -1367,7 +1512,6 @@ const toggleItemService = async (params, body) => {
             const shippingCharge = Number(order.pricing?.shippingCharge) || 0;
             const finalWithShipping = Number((itemTotal + shippingCharge).toFixed(2));
 
-            // Each item cancellation refunds that itemTotal, and if all items cancelled refund final itemTotal + shippingCharge
             const refundAmount = (otherActiveItems.length === 0)
                 ? (remainingUnrefunded > 0 ? remainingUnrefunded : finalWithShipping)
                 : Math.min(itemTotal, remainingUnrefunded);
@@ -1390,11 +1534,13 @@ const toggleItemService = async (params, body) => {
                 }
             }
         } else {
-            // CASH_ON_DELIVERY or unpaid: no refund
             item.refundStatus = "NONE";
             item.refundedAmount = 0;
         }
     }
+
+        /*******************Rejecting******************/
+
     else if (status === "RETURN_REJECTED") {
         if (!reason || reason.length < 8) {
             throw new Error("Rejection reason must be at least 8 characters");
@@ -1403,19 +1549,22 @@ const toggleItemService = async (params, body) => {
         item.returnInfo.rejectionReason = reason;
         item.returnInfo.rejectedAt = date;
     }
+
+    /*******************Approving******************/
+
     else if (status === "RETURN_APPROVED") {
         item.returnInfo = item.returnInfo || {};
         item.returnInfo.approvedAt = date;
-        // NOTE: Refund ONLY happens after the status is "RETURNED"!
     }
+
+    /*******************Returning******************/
+
     else if (status === "RETURNED") {
         item.returnInfo = item.returnInfo || {};
         item.returnInfo.returnedAt = date;
 
-        // Reupdate stock after "RETURNED"
         await restoreItemStock(item);
 
-        // Single product refund: item price + distributed tax amount (without shipping charge and without coupon discount)
         if (item.refundStatus !== "REFUNDED") {
             const refundAmount = getItemReturnRefundAmount(order, item);
             if (refundAmount > 0) {
@@ -1438,6 +1587,8 @@ const toggleItemService = async (params, body) => {
         }
     }
 
+    /*******************Main Part******************/
+
     item.status = status;
     if (!item.statusTimeline) item.statusTimeline = [];
     item.statusTimeline.push({ status, at: date });
@@ -1453,10 +1604,13 @@ const toggleItemService = async (params, body) => {
 
 
 
+
+
+
+/*--------------------------------VERIFY PAYMENT-------------------------------*/
+
 const verifyPaymentService = async (body) => {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderId } = body;
-
-    console.log("OOORR", orderId);
 
     if (!orderId) {
         throw new Error("Order ID is required");
@@ -1539,6 +1693,10 @@ const verifyPaymentService = async (body) => {
 
 
 
+
+
+
+/*--------------------------------RETRY PAYMENT-------------------------------*/
 
 const retryPaymentService = async ({ orderId, _id } = {}) => {
     const lookupId = _id || orderId;
