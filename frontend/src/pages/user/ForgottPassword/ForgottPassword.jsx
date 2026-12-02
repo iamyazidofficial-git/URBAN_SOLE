@@ -1,7 +1,7 @@
 import "./ForgottPassword.css"
 import { useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react"
-import Navbar from "../../../partials/navbar/navbar"
+import Navbar from "../../../partials/navbar/Navbar.jsx"
 import axiosInstance from "../../../utils/axiosInstance"
 import Loader from "../../../partials/Loader/Loader"
 import UserFooter from "../../../partials/UserFooter/UserFooter"
