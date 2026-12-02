@@ -7,7 +7,7 @@
  min-height: 100vh;
  display: flex;
  flex-direction: column;
- margin-top: 80px;
+ margin-top: 60px;
 }
 
 .us-main-content {
@@ -23,6 +23,7 @@
  grid-template-columns: 7fr 5fr;
  gap: 32px;
  align-items: start;
+ margin-top: -80px;
 }
 
 /* Gallery & Hover Magnifier */

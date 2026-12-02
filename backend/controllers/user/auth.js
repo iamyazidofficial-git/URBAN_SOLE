@@ -145,8 +145,6 @@ const login = async (req, res) => {
 
    let date=new Date()
 
-   console.log("Login Time",date.getTime())
-
    return res.status(200).json({
     success:true,
     message:result?.message,
@@ -345,6 +343,21 @@ const googleLogin = async (req, res) => {
         await user.save()
       }
     } else {
+      const generateUniqueReferralCode = async () => {
+        let code
+        let isUnique = false;
+        while (!isUnique) {
+            code = "US" + Math.random().toString(36).substring(2, 8).toUpperCase();
+            const existingCode = await User.findOne({ referralCode: code });
+            if (!existingCode) {
+                isUnique = true;
+            }
+        }
+        return code;
+    };
+
+    const newReferralCode = await generateUniqueReferralCode()
+
       user = await User.create({
         name: name || payload?.given_name || email.split("@")[0],
         email: email,
@@ -354,6 +367,7 @@ const googleLogin = async (req, res) => {
         isVerified: true,
         role: "user",
         isBlocked: false,
+        refferalCode:newReferralCode
       })
     }
 

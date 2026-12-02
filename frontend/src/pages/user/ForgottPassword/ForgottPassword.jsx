@@ -1,12 +1,7 @@
 import "./ForgottPassword.css"
 import { useNavigate } from "react-router-dom"
-<<<<<<< HEAD
-import { useState } from "react"
-import Navbar from "../../../partials/navbar/Navbar.jsx"
-=======
 import { useEffect, useState } from "react"
 import Navbar from "../../../partials/navbar/navbar"
->>>>>>> 18b1861 (Order management bugs solved)
 import axiosInstance from "../../../utils/axiosInstance"
 import Loader from "../../../partials/Loader/Loader"
 import UserFooter from "../../../partials/UserFooter/UserFooter"

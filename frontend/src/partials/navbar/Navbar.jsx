@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getCart } from "../../redux/slices/cartSlice";
 import { fetchWishlist } from "../../redux/slices/wishlistSlice"; 
 import { toast } from "react-toastify"; 
+import axiosInstance from "../../utils/axiosInstance";
 
 
 const Navbar = () => {
@@ -15,8 +16,10 @@ const Navbar = () => {
 
   const [showAccount, setShowAccount] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [profileUser, setProfileUser] = useState(null);
 
-  const user = useSelector((state) => state.auth?.user || state.authSlice?.user);
+  const reduxUser = useSelector((state) => state.auth?.user || state.authSlice?.user);
+  const user = profileUser || reduxUser;
 
 const cartData = useSelector((state) => state.cart?.cart || state.cart?.items || []); 
 const cartCount = Array.isArray(cartData) 
@@ -36,7 +39,17 @@ const cartCount = Array.isArray(cartData)
 useEffect(() => {
   if (token) {
     dispatch(getCart());
-    dispatch(fetchWishlist())
+    dispatch(fetchWishlist());
+    axiosInstance
+      .get("/user/profile/getUser")
+      .then((res) => {
+        if (res?.data?.success) {
+          setProfileUser(res.data.data);
+        }
+      })
+      .catch(() => {});
+  } else {
+    setProfileUser(null);
   }
 }, [dispatch, token]);
 
@@ -88,6 +101,7 @@ useEffect(() => {
   // Perform Actual Logout
   const confirmLogout = () => {
     setShowLogoutModal(false);
+    setProfileUser(null);
     dispatch(logoutUser({ role: "user" }));
     navigate("/user/home", { replace: true });
   };
@@ -226,8 +240,16 @@ useEffect(() => {
               {showAccount && token && (
                 <div className="account-dropdown">
                   <div className="account-header">
-                    <div className="account-avatar">
-                      {getInitials()}
+                    <div className="account-avatar" style={{ overflow: "hidden" }}>
+                      {user?.profileImage ? (
+                        <img
+                          src={user.profileImage}
+                          alt={user?.name || "User"}
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
+                      ) : (
+                        getInitials()
+                      )}
                     </div>
                     <div className="account-user-info">
                       <h3>

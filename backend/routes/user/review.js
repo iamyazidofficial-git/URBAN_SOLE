@@ -5,7 +5,7 @@ const {userAuth}=require("../../middleware/user/auth")
 
 router.post("/addReview",userAuth,addReview) 
 router.get("/getReview",userAuth,getReview)
-router.get("/getProductReview/:productId",userAuth,getProductReview)
+router.get("/getProductReview/:productId",getProductReview)
 router.delete("/deleteReview/:reviewId",userAuth,deleteReview)
 
 module.exports = router
