@@ -14,7 +14,7 @@ const getProducts = async (req, res) => {
 const getSingleProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const result = await getSingleProductService(id,"admin");
+    const result = await getSingleProductService(id,"user");
     res.status(STATUS_CODES.OK).json(result);
   } catch (error) {
     res.status(STATUS_CODES.INTERNAL_SERVER_ERROR).json({ success: false, message: error.message });

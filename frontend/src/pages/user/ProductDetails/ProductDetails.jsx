@@ -18,7 +18,7 @@ const ProductDetails = () => {
 
   const initialProduct = location.state?.product || {}
   const [product, setProduct] = useState(initialProduct)
-  const { _id, name, price, description, brand, category, countryOfOrgin, offer, status, vartiant = [] } = product
+  const { _id, name, price, description, brand, category, countryOfOrgin,averageRating, offer, status, vartiant = [] } = product
   const cartItems = useSelector((state) => state.cart?.items || []);
 
   useEffect(() => {
@@ -398,7 +398,7 @@ const ProductDetails = () => {
       <Navbar />
       <ToastContainer position="top-right" autoClose={3000} />
 
-      <nav className="us-breadcrumb" aria-label="Breadcrumb">
+      <nav className="us-breadcrumb" aria-label="Breadcrumb" style={{marginTop:50}}>
         <ol className="us-breadcrumb-list">
           <li><a href="/user/home">HOME</a></li>
           <li className="us-separator">/</li>
@@ -489,7 +489,7 @@ const ProductDetails = () => {
               <span className="us-brand-tag">{brand?.name}</span>
               <h1 className="us-prod-title">{name}</h1>
               <div className="us-rating-row">
-                <div className="us-rating-badge">★ {avgRating > 0 ? avgRating.toFixed(1) : '4.8'}</div>
+                <div className="us-rating-badge">★ {averageRating > 0 ? averageRating.toFixed(1) : '5.0'}</div>
                 <span className="us-rating-text">{totalReviewsCount} Reviews</span>
               </div>
               <div className="us-price-row">
@@ -498,7 +498,7 @@ const ProductDetails = () => {
                     ? Math.round(price - (price * offer) / 100) 
                     : price}
                 </span>
-                <span className="us-original-price">₹{price ? price + 2000 : 11999}</span>
+                {offer>0 &&(<span className="us-original-price">₹{price}</span>)}
                 <span className="us-discount-badge">SPECIAL OFFER</span>
               </div>
               <span className="us-tax-text">Inclusive of all taxes</span>
