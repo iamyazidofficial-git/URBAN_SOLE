@@ -367,7 +367,7 @@ const googleLogin = async (req, res) => {
         isVerified: true,
         role: "user",
         isBlocked: false,
-        refferalCode:newReferralCode
+        referralCode:newReferralCode
       })
     }
 
