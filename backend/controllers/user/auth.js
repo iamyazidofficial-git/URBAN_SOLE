@@ -356,8 +356,6 @@ const googleLogin = async (req, res) => {
         return code;
     };
 
-    const newReferralCode = await generateUniqueReferralCode()
-
       user = await User.create({
         name: name || payload?.given_name || email.split("@")[0],
         email: email,
