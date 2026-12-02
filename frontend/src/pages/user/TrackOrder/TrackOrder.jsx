@@ -1113,7 +1113,7 @@ const TrackOrder = () => {
   cursor: "not-allowed"
 }}>RETURN APPROVED</button>
               ) : Array.isArray(order?.items) &&
-  order.items.some((item) => item?.status === "DELIVERED") ? (
+  order.items.some((item) => item?.status === "DELIVERED") && order?.orderStatus=="DELIVERED" ? (
   <button
     className="to-btn-bottom"
     onClick={() => {
