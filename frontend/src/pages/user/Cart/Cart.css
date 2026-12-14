@@ -16,7 +16,7 @@
   width: 100%;
   flex: 1;
   box-sizing: border-box;
-   padding-left: 50px;
+  padding-left: 50px;
   padding-right: 50px;
   padding-top: 120px;
 }
@@ -408,6 +408,7 @@
   text-transform: uppercase;
   cursor: pointer;
 }
+
 .custom-toast-notification {
   position: fixed;
   bottom: 30px;
@@ -424,6 +425,13 @@
 }
 
 @keyframes slideIn {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }

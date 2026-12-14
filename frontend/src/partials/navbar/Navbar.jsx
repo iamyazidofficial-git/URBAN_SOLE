@@ -16,7 +16,11 @@ const Navbar = () => {
 
   const [showAccount, setShowAccount] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [menuOpenPath, setMenuOpenPath] = useState(null);
   const [profileUser, setProfileUser] = useState(null);
+
+  const mobileMenuOpen = menuOpenPath === location.pathname;
+  const closeMobileMenu = () => setMenuOpenPath(null);
 
   const reduxUser = useSelector((state) => state.auth?.user || state.authSlice?.user);
   const user = profileUser || reduxUser;
@@ -133,10 +137,35 @@ useEffect(() => {
 
           {/* ================= LEFT SIDE ================= */}
           <div className="navbar-left">
+            {/* Mobile & Tablet Hamburger Button */}
+            <button
+              type="button"
+              className="navbar-menu-toggle"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => {
+                setShowAccount(false);
+                setMenuOpenPath((prev) => (prev === location.pathname ? null : location.pathname));
+              }}
+            >
+              {mobileMenuOpen ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              )}
+            </button>
+
             {/* Logo */}
             <div
               className="navbar-logo"
-              onClick={() => navigate("/user/home")}
+              onClick={() => {
+                closeMobileMenu();
+                navigate("/user/home");
+              }}
             >
               URBAN SOLE
             </div>
@@ -145,7 +174,7 @@ useEffect(() => {
             <ul className="navbar-links">
               <li>
                 <button
-                  className={`nav-link ${location.pathname.includes("/user/home") ? "active" : ""}`}
+                  className={`nav-link ${location.pathname.includes("/user/home") || location.pathname === "/" ? "active" : ""}`}
                   onClick={() => navigate("/user/home")}
                 >
                   HOME
@@ -196,11 +225,15 @@ useEffect(() => {
            {/* WISHLIST */}
 <button 
   className="navbar-icon-btn wishlist-button"
-  onClick={handleWishlistClick}
+  aria-label="Wishlist"
+  onClick={() => {
+    closeMobileMenu();
+    handleWishlistClick();
+  }}
 >
-  <span className="material-symbols-outlined">
-    favorite
-  </span>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+  </svg>
   
   {/* Wishlist Count Badge */}
   {wishlistCount > 0 && (
@@ -213,11 +246,17 @@ useEffect(() => {
             {/* CART */}
             <button
               className="navbar-icon-btn cart-button"
-              onClick={handleCartClick}
+              aria-label="Shopping bag"
+              onClick={() => {
+                closeMobileMenu();
+                handleCartClick();
+              }}
             >
-              <span className="material-symbols-outlined">
-                shopping_bag
-              </span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
             {cartCount > 0 && (
   <span className="cart-count">
     {cartCount}
@@ -226,14 +265,19 @@ useEffect(() => {
             </button>
 
             {/* ACCOUNT */}
-            <div className="account-wrapper">
+            <div className={`account-wrapper ${showAccount ? "account-open" : ""}`}>
               <button
                 className="navbar-icon-btn"
-                onClick={handleAccountClick}
+                aria-label="Account"
+                onClick={() => {
+                  closeMobileMenu();
+                  handleAccountClick();
+                }}
               >
-                <span className="material-symbols-outlined">
-                  person
-                </span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
               </button>
 
               {/* ACCOUNT DROPDOWN */}
@@ -346,6 +390,86 @@ useEffect(() => {
           </div>
         </div>
       </nav>
+
+      {/* MOBILE & TABLET NAVIGATION DRAWER */}
+      {mobileMenuOpen && (
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={() => closeMobileMenu()}
+        >
+          <div
+            className="mobile-drawer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <ul className="mobile-drawer-links">
+              <li>
+                <button
+                  type="button"
+                  className={`mobile-drawer-link ${location.pathname.includes("/user/home") || location.pathname === "/" ? "active" : ""}`}
+                  onClick={() => {
+                    closeMobileMenu();
+                    navigate("/user/home");
+                  }}
+                >
+                  <span>HOME</span>
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  className={`mobile-drawer-link ${location.pathname.includes("/user/men") ? "active" : ""}`}
+                  onClick={() => {
+                    closeMobileMenu();
+                    navigate("/user/men");
+                  }}
+                >
+                  <span>MEN'S</span>
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  className={`mobile-drawer-link ${location.pathname.includes("/user/women") ? "active" : ""}`}
+                  onClick={() => {
+                    closeMobileMenu();
+                    navigate("/user/women");
+                  }}
+                >
+                  <span>WOMEN'S</span>
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  className={`mobile-drawer-link ${location.pathname.includes("/user/explore") ? "active" : ""}`}
+                  onClick={() => {
+                    closeMobileMenu();
+                    navigate("/user/explore");
+                  }}
+                >
+                  <span>EXPLORE</span>
+                </button>
+              </li>
+
+              <li>
+                <button
+                  type="button"
+                  className={`mobile-drawer-link ${location.pathname.includes("/user/about") ? "active" : ""}`}
+                  onClick={() => {
+                    closeMobileMenu();
+                    navigate("/user/about");
+                  }}
+                >
+                  <span>ABOUT US</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
 
       {/* CONFIRM LOGOUT MODAL */}
       {showLogoutModal && (

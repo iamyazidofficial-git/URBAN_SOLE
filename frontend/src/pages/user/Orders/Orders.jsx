@@ -4,8 +4,7 @@ import axiosInstance from '../../../utils/axiosInstance';
 import { useNavigate } from 'react-router-dom';
 import Navbar from "../../../partials/navbar/Navbar.jsx";
 import UserFooter from '../../../partials/UserFooter/UserFooter';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 
 const Orders = () => {
     const [orders, setOrders] = useState([]);
@@ -23,8 +22,8 @@ const Orders = () => {
     };
 
     useEffect(() => {
-        const token=localStorage.getItem("token")
-        if(!token){
+        const token = localStorage.getItem("token")
+        if (!token) {
             toast.error("Session expired please login")
         }
         fetchOrders();
@@ -33,10 +32,9 @@ const Orders = () => {
     return (
         <div className="ms-page-wrapper">
             <Navbar />
-            <ToastContainer position="top-right" autoClose={3000} />
 
             <div className="ms-main-content">
-                
+
                 {/* Header Section matching the image */}
                 <header className="ms-header" style={{ textAlign: 'center', paddingBottom: '32px' }}>
                     <h1 className="ms-title">MY ORDERS</h1>
@@ -57,7 +55,7 @@ const Orders = () => {
 
                             return (
                                 <div key={order._id || orderId} className="us-order-card">
-                                    
+
                                     {/* Left: Product Image */}
                                     <div className="us-order-img-box">
                                         <img src={productImage} alt={productName} />
@@ -72,30 +70,30 @@ const Orders = () => {
                                                 <span className="us-more-items-tag"> +{order.items.length - 1} more</span>
                                             )}
                                         </h3>
-<p className="us-purchase-date">
-        {orderStatus === "Delivered" && `Purchased on ${orderDate}`}
+                                        <p className="us-purchase-date">
+                                            {orderStatus === "Delivered" && `Purchased on ${orderDate}`}
 
-        {orderStatus === "Cancelled" && order.cancellation?.at && 
-            `Cancelled at ${new Date(order.cancellation.at).toLocaleDateString()}`}
+                                            {orderStatus === "Cancelled" && order.cancellation?.at &&
+                                                `Cancelled at ${new Date(order.cancellation.at).toLocaleDateString()}`}
 
-        {orderStatus === "RETURNED" && order.returnInfo?.returnedAt && 
-            `Returned at ${new Date(order.returnInfo.returnedAt).toLocaleDateString()}`}
+                                            {orderStatus === "RETURNED" && order.returnInfo?.returnedAt &&
+                                                `Returned at ${new Date(order.returnInfo.returnedAt).toLocaleDateString()}`}
 
-        {orderStatus === "RETURN_REQUESTED" && order.returnInfo?.requestedAt && 
-            `Return requested at ${new Date(order.returnInfo.requestedAt).toLocaleDateString()}`}
+                                            {orderStatus === "RETURN_REQUESTED" && order.returnInfo?.requestedAt &&
+                                                `Return requested at ${new Date(order.returnInfo.requestedAt).toLocaleDateString()}`}
 
-        {orderStatus === "RETURN_APPROVED" && order.approvedAt && 
-            `Return approved at ${new Date(order.approvedAt).toLocaleDateString()}`}
+                                            {orderStatus === "RETURN_APPROVED" && order.approvedAt &&
+                                                `Return approved at ${new Date(order.approvedAt).toLocaleDateString()}`}
 
-        {orderStatus === "RETURN_REJECTED" && 
-            `Return rejected by admin: ${order.returnInfo?.rejectionReason || "Reason not provided"}`}
+                                            {orderStatus === "RETURN_REJECTED" &&
+                                                `Return rejected by admin: ${order.returnInfo?.rejectionReason || "Reason not provided"}`}
 
-        {(orderStatus === "PLACED" || orderStatus === "SHIPPED" || orderStatus === "OUT_OF_DELIVERY") && (() => {
-            const createdDate = new Date(order.createdAt);
-            createdDate.setDate(createdDate.getDate() + 5);
-            return `Estimated delivery expected on ${createdDate.toLocaleDateString()}`;
-        })()}
-    </p>                                        <span className="us-product-price">₹{totalAmount}</span>
+                                            {(orderStatus === "PLACED" || orderStatus === "SHIPPED" || orderStatus === "OUT_OF_DELIVERY") && (() => {
+                                                const createdDate = new Date(order.createdAt);
+                                                createdDate.setDate(createdDate.getDate() + 5);
+                                                return `Estimated delivery expected on ${createdDate.toLocaleDateString()}`;
+                                            })()}
+                                        </p>                                        <span className="us-product-price">₹{totalAmount}</span>
                                     </div>
 
                                     {/* Right: Status Badge & View Details Button */}
@@ -103,9 +101,9 @@ const Orders = () => {
                                         <div className={`us-order-status-badge ${orderStatus.toLowerCase().replace(/\s+/g, '-')}`}>
                                             {orderStatus}
                                         </div>
-                                        <button 
-                                            className="us-btn-view-details" 
-                                            onClick={() => navigate(`/user/trackOrder`,{state:{orderId:order._id}})}
+                                        <button
+                                            className="us-btn-view-details"
+                                            onClick={() => navigate(`/user/trackOrder`, { state: { orderId: order._id } })}
                                         >
                                             VIEW DETAILS
                                         </button>

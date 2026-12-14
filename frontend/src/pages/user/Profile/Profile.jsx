@@ -15,7 +15,7 @@ import UserFooter from "../../../partials/UserFooter/UserFooter";
 
 const Profile = () => {
 
-  const {register,handleSubmit,reset,formState: { errors },} = useForm()
+  const { register, handleSubmit, reset, formState: { errors }, } = useForm()
   const navigate = useNavigate()
 
   //-------------------STATES-------------------
@@ -40,7 +40,7 @@ const Profile = () => {
       const response = await axiosInstance.get(
         "/user/profile/getUser",
       )
-   
+
       const findUser = response?.data.data
 
       setUser(findUser)
@@ -189,23 +189,23 @@ const Profile = () => {
     }
   };
 
-  const changeEmail=async ()=>{
+  const changeEmail = async () => {
     setIsLoading(true)
-    try{
+    try {
       await axiosInstance.post("/user/generateOTP", {
-      email: user.email
-    })
+        email: user.email
+      })
 
       navigate("/user/verifyOTP", {
-      state: {
-        email:user.email,
-        type: "verifyCurrentEmailForChange"
-      },
-    });
+        state: {
+          email: user.email,
+          type: "verifyCurrentEmailForChange"
+        },
+      });
 
-    }catch(error){
+    } catch (error) {
       console.log(error)
-    }finally{
+    } finally {
       setIsLoading(false)
     }
   }
@@ -218,7 +218,9 @@ const Profile = () => {
 
       {loading && <Loader />}
 
-<ToastContainer position="top-right" autoClose={3000} />
+      <ToastContainer position="top-right" autoClose={3000} />
+
+      <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="profile-container">
         {/* Header Section */}
@@ -236,20 +238,20 @@ const Profile = () => {
 
           <div className="avatar-section">
             <div className="avatar-image-wrapper">
-             <img
-  src={
-    user?.profileImage
-      ? user.profileImage.replace(/=s\d+-c$/, "=s256-c")
-      : "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png"
-  }
-  alt={user?.name || "User"}
-  className="avatar-image"
-  onError={(e) => {
-    e.currentTarget.onerror = null;
-    e.currentTarget.src =
-      "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png";
-  }}
-/>
+              <img
+                src={
+                  user?.profileImage
+                    ? user.profileImage.replace(/=s\d+-c$/, "=s256-c")
+                    : "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png"
+                }
+                alt={user?.name || "User"}
+                className="avatar-image"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src =
+                    "https://upload.wikimedia.org/wikipedia/commons/7/7c/Profile_avatar_placeholder_large.png";
+                }}
+              />
             </div>
 
             <div className="avatar-details">
@@ -463,7 +465,7 @@ const Profile = () => {
           </div>
         </div>
       )}
-      <UserFooter/>
+      <UserFooter />
     </>
   );
 };

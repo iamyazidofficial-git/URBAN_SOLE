@@ -248,8 +248,8 @@ export default function Checkout() {
   useEffect(() => {
     let isMounted = true;
 
-    if(!currentData){
-      navigate("/user/notfoundpage",{replace:true})
+    if (!currentData) {
+      navigate("/user/notfoundpage", { replace: true })
       return
     }
 
@@ -440,7 +440,7 @@ export default function Checkout() {
         },
       });
       if (response.data?.success === true) {
-    
+
         setOrderData(response.data.data);
         setCoupons(response.data?.coupons || []);
       }
@@ -833,8 +833,8 @@ export default function Checkout() {
                     </span>
                     {selectedCoupon ? "Change Coupon" : "Apply Coupon"}
                   </button>
-                  <button 
-                    className="btn-solid-custom" 
+                  <button
+                    className="btn-solid-custom"
                     onClick={() => {
                       if (!allAddresses || allAddresses.length === 0 || !selectedAddress || !selectedAddress._id) {
                         toast.error("first address is requrired");
@@ -880,7 +880,7 @@ export default function Checkout() {
               <button
                 className="coupon-close-btn"
                 onClick={() => setCouponModal(false)}
-              > 
+              >
                 ✕
               </button>
             </div>
@@ -903,7 +903,7 @@ export default function Checkout() {
                     const parsed = JSON.parse(jsonPayload);
                     currentUserId = parsed?._id || parsed?.id || null;
                   }
-                } catch (e) {}
+                } catch (e) { }
 
                 const availableCoupons = (coupons || []).filter((coupon) => {
                   if (!currentUserId || !coupon?.usedBy || !Array.isArray(coupon.usedBy)) return true;
@@ -1151,7 +1151,9 @@ export default function Checkout() {
       )}
 
 
-          <ToastContainer position="top-right" autoClose={3000} />
+      <ToastContainer position="top-right" autoClose={3000} />
+
+      <ToastContainer position="top-right" autoClose={3000} />
 
       <UserFooter />
     </div>

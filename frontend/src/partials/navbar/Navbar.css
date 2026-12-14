@@ -25,20 +25,21 @@
 
   background: #ffffff;
 
-  border-bottom: 1px solid #cfc4c5;
+  border-bottom: 1px solid #e5e5e5;
 
   z-index: 1000;
 }
 
 
 .navbar-container {
+  position: relative;
   width: 100%;
   max-width: 1280px;
 
   height: 100%;
 
   margin: 0 auto;
-  padding: 0 64px;
+  padding: 0 48px;
 
   display: flex;
   align-items: center;
@@ -58,21 +59,45 @@
 }
 
 
+/* Hamburger Button (Hidden on Laptop/Desktop) */
+
+.navbar-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #111111;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.navbar-menu-toggle:hover {
+  background: #f5f5f5;
+}
+
+
 /* Logo */
 
 .navbar-logo {
   font-family: "Archivo Narrow", sans-serif;
 
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
 
-  letter-spacing: -0.5px;
+  letter-spacing: -0.4px;
 
-  color: #000000;
+  color: #111111;
 
   cursor: pointer;
 
   white-space: nowrap;
+  user-select: none;
 }
 
 
@@ -93,35 +118,37 @@
 
 .nav-link {
   border: none;
+  border-bottom: 2px solid transparent;
   background: transparent;
 
-  padding: 6px 8px;
+  padding: 6px 2px;
 
   font-family: "Inter", sans-serif;
 
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 
   letter-spacing: 0.05em;
 
-  color: #5d5f5f;
+  color: #525252;
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
 }
 
 
 .nav-link:hover {
-  color: #000000;
-  background: #f5f3f3;
+  color: #111111;
 }
 
 
 .nav-link.active {
-  color: #000000;
+  color: #111111;
+  font-weight: 600;
 
-  border-bottom: 2px solid #000000;
+  border-bottom: 2px solid #111111;
 }
 
 
@@ -133,15 +160,15 @@
   display: flex;
   align-items: center;
 
-  gap: 12px;
+  gap: 14px;
 }
 
 
 .navbar-icon-btn {
   position: relative;
 
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
 
   border: none;
   border-radius: 50%;
@@ -154,14 +181,15 @@
 
   cursor: pointer;
 
-  color: #000000;
+  color: #111111;
 
-  transition: 0.2s ease;
+  transition: background 0.2s ease;
+  padding: 0;
 }
 
 
 .navbar-icon-btn:hover {
-  background: #f5f3f3;
+  background: #f5f5f5;
 }
 
 
@@ -472,27 +500,13 @@
 
 
 /* ===============================
-   CART COUNT
+   CART & WISHLIST COUNT BADGES
 ================================ */
 
-.wishlist-count {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  background-color: #ff4757; /* റെഡ് കളർ */
-  color: white;
-  font-size: 10px;
-  font-weight: bold;
-  padding: 2px 5px;
-  border-radius: 50%;
-  min-width: 15px;
-  text-align: center;
-}
-
+.wishlist-button,
 .cart-button {
   position: relative;
 }
-
 
 .cart-count {
   position: absolute;
@@ -500,12 +514,12 @@
   top: 2px;
   right: 2px;
 
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
 
   border-radius: 50%;
 
-  background: #000000;
+  background: #111111;
 
   color: #ffffff;
 
@@ -518,34 +532,162 @@
   font-size: 9px;
 
   font-weight: 700;
+  line-height: 1;
+}
+
+.wishlist-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 
 /* ===============================
-   RESPONSIVE
+   MOBILE & TABLET DRAWER
 ================================ */
 
-@media (max-width: 900px) {
+.mobile-drawer-backdrop {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.28);
+  z-index: 999;
+  animation: modalFadeIn 0.18s ease;
+}
+
+.mobile-drawer {
+  background: #ffffff;
+  width: 100%;
+  border-bottom: 1px solid #e5e5e5;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.08);
+  padding: 20px 24px 32px;
+  animation: drawerSlideDown 0.2s ease;
+}
+
+.mobile-drawer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-drawer-link {
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #525252;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s ease;
+}
+
+.mobile-drawer-link:hover {
+  color: #111111;
+}
+
+.mobile-drawer-link span {
+  display: inline-block;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.mobile-drawer-link.active {
+  color: #111111;
+  font-weight: 700;
+}
+
+.mobile-drawer-link.active span {
+  border-bottom-color: #111111;
+}
+
+@keyframes drawerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ===============================
+   RESPONSIVE (TABLET & MOBILE)
+================================ */
+
+@media (max-width: 1023px) {
 
   .navbar-container {
     padding: 0 24px;
+  }
+
+  .navbar-left {
+    gap: 0;
+  }
+
+  .navbar-menu-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
   }
 
   .navbar-links {
     display: none;
   }
 
+  .navbar-actions {
+    gap: 10px;
+  }
+
+  .mobile-drawer {
+    padding: 22px 24px 36px;
+  }
+
 }
 
 
-@media (max-width: 500px) {
+@media (max-width: 639px) {
 
   .navbar-container {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+
+  .navbar-menu-toggle {
+    width: 34px;
+    height: 34px;
   }
 
   .navbar-logo {
-    font-size: 21px;
+    font-size: 18px;
+    letter-spacing: -0.3px;
   }
 
   .navbar-actions {
@@ -553,8 +695,26 @@
   }
 
   .navbar-icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .navbar-icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .cart-count,
+  .wishlist-count {
+    top: 1px;
+    right: 1px;
+    width: 15px;
+    height: 15px;
+    font-size: 8.5px;
+  }
+
+  .mobile-drawer {
+    padding: 18px 20px 32px;
   }
 
   .account-dropdown {
@@ -565,7 +725,7 @@
 
     width: 100%;
 
-    max-width: 373px;
+    max-width: min(373px, 100vw);
 
     height: calc(100vh - 64px);
 
@@ -577,6 +737,28 @@
   .account-wrapper:hover .account-dropdown,
   .account-wrapper.account-open .account-dropdown {
     transform: translateX(0);
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .navbar-container {
+    padding: 0 10px;
+  }
+
+  .navbar-logo {
+    font-size: 16.5px;
+  }
+
+  .navbar-actions {
+    gap: 2px;
+  }
+
+  .navbar-menu-toggle,
+  .navbar-icon-btn {
+    width: 30px;
+    height: 30px;
   }
 
 }

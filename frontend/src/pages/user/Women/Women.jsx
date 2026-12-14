@@ -9,8 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { addToCart } from "../../../redux/slices/cartSlice"
 import { useDispatch, useSelector } from 'react-redux'
 import { addToWishlist, removeFromWishlist, fetchWishlist } from "../../../redux/slices/wishlistSlice"
-import { toast, ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { toast } from 'react-toastify'
 import Loader from '../../../partials/Loader/Loader'
 import { optimizeCloudinaryUrl } from '../../../utils/imageOptimizer'
 
@@ -20,7 +19,7 @@ const Women = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [isFilter, setIsFilter] = useState(false)
-  const [loading,setLoading]=useState(false)
+  const [loading, setLoading] = useState(false)
   const [activeFilters, setActiveFilters] = useState({
     categories: [],
     price: '',
@@ -52,7 +51,7 @@ const Women = () => {
     const token = localStorage.getItem("token")
 
     if (token && (!wishlistState?.wishlist?.products || wishlistItems.length === 0)) {
-        dispatch(fetchWishlist())
+      dispatch(fetchWishlist())
     }
   }, [dispatch])
 
@@ -64,7 +63,7 @@ const Women = () => {
 
   const handleApplyFilters = (filters) => {
     setActiveFilters(filters)
-    setCurrentPage(1) 
+    setCurrentPage(1)
   }
 
   const getProducts = async (signal) => {
@@ -76,9 +75,9 @@ const Women = () => {
       const priceQuery = activeFilters.price || ''
       const colorQuery = activeFilters.color || ''
 
-      const url = `/user/product/getProducts?gender=Women&category=${encodeURIComponent(categoryQuery)}&brand=${encodeURIComponent(brandQuery)}&price=${encodeURIComponent(priceQuery)}&color=${encodeURIComponent(colorQuery)}&size=${encodeURIComponent(sizeQuery)}&search=${encodeURIComponent(debouncedSearch)}&sort=${encodeURIComponent(sortBy)}&page=${currentPage}&limit=8`      
+      const url = `/user/product/getProducts?gender=Women&category=${encodeURIComponent(categoryQuery)}&brand=${encodeURIComponent(brandQuery)}&price=${encodeURIComponent(priceQuery)}&color=${encodeURIComponent(colorQuery)}&size=${encodeURIComponent(sizeQuery)}&search=${encodeURIComponent(debouncedSearch)}&sort=${encodeURIComponent(sortBy)}&page=${currentPage}&limit=8`
       const response = await axiosInstance.get(url, { signal })
-      
+
       if (response.data?.success === true) {
         setProducts(response.data?.data || [])
         setTotalPages(response.data?.totalPages || 1)
@@ -105,7 +104,7 @@ const Women = () => {
 
   // ADD TO CART MODAL OPEN
   const handleOpenCartModal = (e, product) => {
-    e.stopPropagation() 
+    e.stopPropagation()
     const token = localStorage.getItem("token")
     if (!token) {
       if (!toast.isActive("session-expired")) {
@@ -121,75 +120,75 @@ const Women = () => {
   }
 
   // CONFIRM ADD TO CART
- // CONFIRM ADD TO CART
-const handleConfirmAddToCart = async () => {
-  if (!selectedSize || !selectedVariant) return
+  // CONFIRM ADD TO CART
+  const handleConfirmAddToCart = async () => {
+    if (!selectedSize || !selectedVariant) return
 
-  // 1. Find max stock available for this specific variant & size
-  let currentStock = 10
-  if (selectedVariant && selectedVariant.inventory) {
-    const invItem = selectedVariant.inventory.find(i => Number(i.size) === Number(selectedSize))
-    if (invItem) {
-      currentStock = invItem.quantity
+    // 1. Find max stock available for this specific variant & size
+    let currentStock = 10
+    if (selectedVariant && selectedVariant.inventory) {
+      const invItem = selectedVariant.inventory.find(i => Number(i.size) === Number(selectedSize))
+      if (invItem) {
+        currentStock = invItem.quantity
+      }
     }
-  }
 
-  // 2. Calculate how many of this product (matching size & color/variant) are already in the cart
-  const existingCartItem = cartItems.find(item => {
-    const prodId = typeof item.product === 'object' ? item.product?._id : (item.product || item._id);
-    return prodId === selectedProductForCart._id &&
-           Number(item.size) === Number(selectedSize) &&
-           item.colour === selectedVariant.colour;
-  });
-
-  const quantityAlreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
-
-  // 3. Apply client-side checks matching your backend rules
-  if (quantityAlreadyInCart >= 5) {
-    toast.warn("Already have 5 quantity its maximum", {
-      position: "top-right",
-      autoClose: 3000
+    // 2. Calculate how many of this product (matching size & color/variant) are already in the cart
+    const existingCartItem = cartItems.find(item => {
+      const prodId = typeof item.product === 'object' ? item.product?._id : (item.product || item._id);
+      return prodId === selectedProductForCart._id &&
+        Number(item.size) === Number(selectedSize) &&
+        item.colour === selectedVariant.colour;
     });
-    return;
-  }
 
-  if (quantityAlreadyInCart >= currentStock) {
-    toast.warn(`Already have ${quantityAlreadyInCart} its maximum stock`, {
-      position: "top-right",
-      autoClose: 3000
-    });
-    return;
-  }
+    const quantityAlreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
 
-  try {
-    const resultAction = await dispatch(addToCart({
-      _id: selectedProductForCart._id,
-      name: selectedProductForCart.name,
-      brand: selectedProductForCart.brand,
-      price: selectedProductForCart.price,
-      size: selectedSize,
-      colour: selectedVariant.colour,
-      img: selectedVariant?.images?.[0] || selectedProductForCart.image,
-      stock: currentStock
-    }))
-
-    // Check if the createAsyncThunk was rejected or returned an error message from backend
-    if (addToCart.rejected.match(resultAction)) {
-      const errorMessage = resultAction.payload?.message || resultAction.payload || "Failed to add product to cart."
-      toast.warn(errorMessage, { position: "top-right", autoClose: 3000 })
+    // 3. Apply client-side checks matching your backend rules
+    if (quantityAlreadyInCart >= 5) {
+      toast.error("Already have 5 quantity its maximum", {
+        position: "top-right",
+        autoClose: 3000
+      });
       return;
     }
 
-    toast.success("Added to cart successfully!")
-  } catch (error) {
-    console.error("Failed to add to cart:", error)
-    toast.error(error?.message || "Failed to add product to cart.")
-  } finally {
-    setSelectedProductForCart(null)
-    setSelectedVariant(null)
-    setSelectedSize(null)
+    if (quantityAlreadyInCart >= currentStock) {
+      toast.error(`Already have ${quantityAlreadyInCart} its maximum stock`, {
+        position: "top-right",
+        autoClose: 3000
+      });
+      return;
+    }
+
+    try {
+      const resultAction = await dispatch(addToCart({
+        _id: selectedProductForCart._id,
+        name: selectedProductForCart.name,
+        brand: selectedProductForCart.brand,
+        price: selectedProductForCart.price,
+        size: selectedSize,
+        colour: selectedVariant.colour,
+        img: selectedVariant?.images?.[0] || selectedProductForCart.image,
+        stock: currentStock
+      }))
+
+      // Check if the createAsyncThunk was rejected or returned an error message from backend
+      if (addToCart.rejected.match(resultAction)) {
+        const errorMessage = resultAction.payload?.message || resultAction.payload || "Failed to add product to cart."
+        toast.error(errorMessage, { position: "top-right", autoClose: 3000 })
+        return;
+      }
+
+      toast.success("Added to cart successfully!")
+    } catch (error) {
+      console.error("Failed to add to cart:", error)
+      toast.error(error?.message || "Failed to add product to cart.")
+    } finally {
+      setSelectedProductForCart(null)
+      setSelectedVariant(null)
+      setSelectedSize(null)
+    }
   }
-}
 
   const handleCancelCartModal = () => {
     setSelectedProductForCart(null)
@@ -208,7 +207,7 @@ const handleConfirmAddToCart = async () => {
     }
     const isInCart = cartItems.some(item => (item.product?._id || item.product || item._id) === product._id)
     if (isInCart) {
-      toast.info("This product (or its variant) is already in your cart!")
+      toast.error("This product (or its variant) is already in your cart!")
       return
     }
     dispatch(addToWishlist(product._id))
@@ -218,8 +217,7 @@ const handleConfirmAddToCart = async () => {
   return (
     <div className="ms-page-wrapper">
       <Navbar />
-      <ToastContainer position="top-right" autoClose={3000} />
-      {loading &&<Loader/>}
+      {loading && <Loader />}
 
       <UserFilter
         isOpen={isFilter}
@@ -227,12 +225,12 @@ const handleConfirmAddToCart = async () => {
         initialFilters={activeFilters}
         onApplyFilters={handleApplyFilters}
       />
-      
+
       <main className="ms-main-content">
         {/* Header Section */}
         <header className="ms-header">
           <div className="ms-header-text">
-            <h1 className="ms-title">WOMEN'S FOOTWEAR</h1>
+            <h1 className="ms-title">WOMEN'S SHOES</h1>
             <p className="ms-subtitle">Discover stylish sneakers, casual shoes, running footwear and everyday essentials designed for modern women.</p>
           </div>
         </header>
@@ -244,7 +242,7 @@ const handleConfirmAddToCart = async () => {
               <span className="material-symbols-outlined ms-filter-icon">tune</span>
               FILTER
             </button>
-            <SearchBar 
+            <SearchBar
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
@@ -257,7 +255,7 @@ const handleConfirmAddToCart = async () => {
           <div className="ms-toolbar-right">
             <span className="ms-sort-text">SORT BY:</span>
             <div className="ms-sort-select-container">
-              <select 
+              <select
                 className="ms-sort-box-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -271,8 +269,8 @@ const handleConfirmAddToCart = async () => {
             </div>
           </div>
         </div>
-        
-{/* Product Grid / Empty State */}
+
+        {/* Product Grid / Empty State */}
         {products.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <p style={{ fontSize: '1.25rem', color: '#222', marginBottom: '8px', fontWeight: '600' }}>
@@ -281,7 +279,7 @@ const handleConfirmAddToCart = async () => {
             <p style={{ fontSize: '0.95rem', color: '#6b7280', marginBottom: '24px' }}>
               We couldn't find anything matching your search or applied filters.
             </p>
-            <button 
+            <button
               onClick={() => {
                 setSearchQuery('')
                 setActiveFilters({
@@ -314,33 +312,33 @@ const handleConfirmAddToCart = async () => {
               const inWishlist = isProductInWishlist(product._id)
 
               return (
-                <article 
-                  className="ms-card" 
+                <article
+                  className="ms-card"
                   key={product._id || product.id}
                   onClick={() => navigate("/user/productDetails", { state: { product: product } })}
                 >
                   <div className="ms-image-container">
-                    <img 
-                      src={optimizeCloudinaryUrl(firstVariantImage, 500)} 
-                      alt={product.name} 
-                      className="ms-product-img" 
+                    <img
+                      src={optimizeCloudinaryUrl(firstVariantImage, 500)}
+                      alt={product.name}
+                      className="ms-product-img"
                       loading="lazy"
                       decoding="async"
                     />
-                    <button 
-                      className={`ms-fav-btn ${inWishlist ? 'active' : ''}`} 
+                    <button
+                      className={`ms-fav-btn ${inWishlist ? 'active' : ''}`}
                       onClick={(e) => {
                         e.stopPropagation()
                         if (inWishlist) {
                           dispatch(removeFromWishlist(product._id))
-                          toast.info("Removed from wishlist")
+                          toast.error("Removed from wishlist")
                         } else {
                           handleAddToWishlist(product)
                         }
                       }}
                       style={{ color: inWishlist ? '#000' : '#6b7280' }}
                     >
-                      <span 
+                      <span
                         className="material-symbols-outlined"
                         style={{ fontVariationSettings: inWishlist ? "'FILL' 1" : "'FILL' 0" }}
                       >
@@ -355,8 +353,8 @@ const handleConfirmAddToCart = async () => {
                     <span className="ms-card-category">
                       {typeof product.category === 'object' ? product.category?.name : product.category}
                     </span>
-                    <p className="ms-card-price"> ₹{product.offer && product.offer > 0 
-                      ? Math.round(product.price - (product.price * product.offer) / 100) 
+                    <p className="ms-card-price"> ₹{product.offer && product.offer > 0
+                      ? Math.round(product.price - (product.price * product.offer) / 100)
                       : product.price}
                     </p>
                     <div className="ms-rating">
@@ -372,7 +370,7 @@ const handleConfirmAddToCart = async () => {
                         );
                       })()}
                     </div>
-                    <button 
+                    <button
                       className="ms-cart-btn"
                       onClick={(e) => handleOpenCartModal(e, product)}
                     >
@@ -387,54 +385,24 @@ const handleConfirmAddToCart = async () => {
 
         {/* Pagination */}
         <div className="ms-pagination">
-          <button 
-            className="ms-page-btn" 
+          <button
+            className="ms-page-btn"
             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           </button>
-          
+
           <button className="ms-page-btn active">{currentPage}</button>
-          
-          <button 
-            className="ms-page-btn" 
+
+          <button
+            className="ms-page-btn"
             onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
             disabled={currentPage === totalPages}
           >
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         </div>
-
-        <div className="ms-section-divider"></div>
-
-        {/* The Experience Section */}
-        <section className="ms-experience-section">
-          <h2 className="ms-experience-main-title">THE EXPERIENCE</h2>
-          <div className="ms-experience-grid">
-            <div className="ms-experience-item">
-              <div className="ms-experience-icon">
-                <span className="material-symbols-outlined">eco</span>
-              </div>
-              <h3>SUSTAINABLE SOLES</h3>
-              <p>Every step counts. We use recycled compounds and ethically sourced materials to ensure our environmental footprint is as light as our shoes.</p>
-            </div>
-            <div className="ms-experience-item">
-              <div className="ms-experience-icon">
-                <span className="material-symbols-outlined">settings_input_antenna</span>
-              </div>
-              <h3>URBAN ADAPTIVE TECH</h3>
-              <p>Engineered for the changing landscape. Our responsive cushioning technology adapts to the concrete grind, providing all-day comfort for the modern explorer.</p>
-            </div>
-            <div className="ms-experience-item">
-              <div className="ms-experience-icon">
-                <span className="material-symbols-outlined">architecture</span>
-              </div>
-              <h3>ARCHITECTURAL FIT</h3>
-              <p>Structure meets anatomy. We design from the inside out, using spatial principles to create a silhouette that supports the natural movement of the human foot.</p>
-            </div>
-          </div>
-        </section>
 
         {/* ================= COLOR & SIZE SELECTION MODAL ================= */}
         {selectedProductForCart && (
@@ -444,7 +412,7 @@ const handleConfirmAddToCart = async () => {
                 <h3 className="aep-modal-title">SELECT COLOR & SIZE</h3>
                 <button type="button" className="aep-icon-btn" onClick={handleCancelCartModal}>✕</button>
               </div>
-              
+
               <div className="aep-modal-body">
                 <p style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px', color: '#111827' }}>
                   {typeof selectedProductForCart.brand === 'object' ? selectedProductForCart.brand?.name : selectedProductForCart.brand} {selectedProductForCart.name}
@@ -528,9 +496,9 @@ const handleConfirmAddToCart = async () => {
                 <button type="button" className="aep-btn-secondary" onClick={handleCancelCartModal} style={{ padding: '8px 16px', cursor: 'pointer' }}>
                   Cancel
                 </button>
-                <button 
-                  type="button" 
-                  className="aep-save-btn" 
+                <button
+                  type="button"
+                  className="aep-save-btn"
                   onClick={handleConfirmAddToCart}
                   style={{ padding: '8px 16px', backgroundColor: '#000', color: '#fff', border: 'none', borderRadius: '4px', opacity: (!selectedVariant || !selectedSize) ? 0.6 : 1, cursor: 'pointer' }}
                   disabled={!selectedVariant || !selectedSize}

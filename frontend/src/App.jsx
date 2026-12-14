@@ -1,6 +1,5 @@
-import {BrowserRouter,Routes,Route} from "react-router-dom"
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { BrowserRouter, Routes, Route } from "react-router-dom"
+import MinimalToastContainer from "./partials/Toast/MinimalToast";
 
 /****************************USER SIDE********************************/
 
@@ -48,58 +47,57 @@ import Dashboard from "./pages/admin/Dashboard/Dashboard"
 import SalesReport from "./pages/admin/SalesReport/SalesReport"
 
 function App() {
-  
-  return(<>
+
+  return (<>
     <BrowserRouter>
 
-     <Routes>
-      <Route path="/user/login" element={<Login/>}/>
-      <Route path="/user/signup" element={<Signup/>}></Route>
-      <Route path="/user/verifyOTP" element={<VerifyOTP/>}/>
-      <Route path="/user/home" element={<Home/>}></Route>
-      <Route path="/" element={<Home/>}></Route>
-      <Route path="/user/profile" element={<UserProtectedRoute><Profile/></UserProtectedRoute>}/>
-      <Route path="/user/changeEmail" element={<UserProtectedRoute><ChangeEmail/></UserProtectedRoute>}/>
-      <Route path="/user/changePassword" element={<UserProtectedRoute><ChangePassword/></UserProtectedRoute>}/>
-      <Route path="/user/address" element={<UserProtectedRoute><Adress/></UserProtectedRoute>}/>
-      <Route path="/user/forgottPassword" element={<ForgottPassword/>}/>
-      <Route path="/user/resetPassword" element={<ResetPassword/>}></Route>
-      <Route path="/user/men" element={<Men/>}/>
-      <Route path="/user/women" element={<Women/>}/>
-      <Route path="/user/productDetails" element={<ProductDetails/>}/>
-      <Route path="/user/cart" element={<UserProtectedRoute><Cart /></UserProtectedRoute>} />
-      <Route path="/user/wishlist" element={<UserProtectedRoute><Wishlist /></UserProtectedRoute>} />    
-      <Route path="/user/checkout" element={<UserProtectedRoute><Checkout/></UserProtectedRoute>}/>
-      <Route path="/user/checkout/orderSuccess" element={<UserProtectedRoute><OrderSuccess/></UserProtectedRoute>}/>
-      <Route path="/user/orders" element={<UserProtectedRoute><Orders/></UserProtectedRoute>}/>
-      <Route path="/user/trackOrder" element={<UserProtectedRoute><TrackOrder/></UserProtectedRoute>}/>
-      <Route path="/user/Wallet" element={<UserProtectedRoute><Wallet/></UserProtectedRoute>}/>
-      <Route path="/user/paymentFailed" element={<UserProtectedRoute><PaymentFailed/></UserProtectedRoute>}/>
-      <Route path="/user/reviews" element={<Reviews/>}/>
-      <Route path="/user/referrals" element={<UserProtectedRoute><Referrals/></UserProtectedRoute>}/>
-      <Route path="/user/about" element={<About/>}/>
-      <Route path="/user/explore" element={<Explore/>}/>
-      <Route path="/notfoundpage" element={<NotFoundPage/>}/>
-  
-     <Route path="/admin/login" element={<AdminLogin/>}/>
-     <Route path="/admin/customerManagement" element={<AdminProtectedRoute><CustomerManagement/></AdminProtectedRoute>}/>
-     <Route path="/admin/categoryManagement" element={<AdminProtectedRoute><CategoryManagement/></AdminProtectedRoute>}/>
-     <Route path="/admin/productManagement" element={<AdminProtectedRoute><ProductManagement/></AdminProtectedRoute>}/>
-     <Route path="/admin/productManagement/addEditProduct" element={<AdminProtectedRoute><AddEditProduct/></AdminProtectedRoute>}/>
-     <Route path="/admin/productManagement/addEditProduct/:id" element={<AdminProtectedRoute><AddEditProduct/></AdminProtectedRoute>}/>
-     <Route path="/admin/brandManagement" element={<AdminProtectedRoute><BrandManagement/></AdminProtectedRoute>}/>
-     <Route path="/admin/couponManagement" element={<AdminProtectedRoute><CouponManagement/></AdminProtectedRoute>}/>
-     <Route path="/admin/orderManagement" element={<AdminProtectedRoute><OrderManagement/></AdminProtectedRoute>}/>
-     <Route path="/admin/orderManagement/orderDetails" element={<AdminProtectedRoute><OrderDetails/></AdminProtectedRoute>}/>
-     <Route path="/admin/dashboard" element={<AdminProtectedRoute><Dashboard/></AdminProtectedRoute>}/>
-     <Route path="/admin/salesReport" element={<AdminProtectedRoute><SalesReport/></AdminProtectedRoute>}/>
-     <Route path="*" element={<NotFoundPage />} />
-     </Routes>
+      <Routes>
+        <Route path="/user/login" element={<Login />} />
+        <Route path="/user/signup" element={<Signup />}></Route>
+        <Route path="/user/verifyOTP" element={<VerifyOTP />} />
+        <Route path="/user/home" element={<Home />}></Route>
+        <Route path="/" element={<Home />}></Route>
+        <Route path="/user/profile" element={<UserProtectedRoute><Profile /></UserProtectedRoute>} />
+        <Route path="/user/changeEmail" element={<UserProtectedRoute><ChangeEmail /></UserProtectedRoute>} />
+        <Route path="/user/changePassword" element={<UserProtectedRoute><ChangePassword /></UserProtectedRoute>} />
+        <Route path="/user/address" element={<UserProtectedRoute><Adress /></UserProtectedRoute>} />
+        <Route path="/user/forgottPassword" element={<ForgottPassword />} />
+        <Route path="/user/resetPassword" element={<ResetPassword />}></Route>
+        <Route path="/user/men" element={<Men />} />
+        <Route path="/user/women" element={<Women />} />
+        <Route path="/user/productDetails" element={<ProductDetails />} />
+        <Route path="/user/cart" element={<UserProtectedRoute><Cart /></UserProtectedRoute>} />
+        <Route path="/user/wishlist" element={<UserProtectedRoute><Wishlist /></UserProtectedRoute>} />
+        <Route path="/user/checkout" element={<UserProtectedRoute><Checkout /></UserProtectedRoute>} />
+        <Route path="/user/checkout/orderSuccess" element={<UserProtectedRoute><OrderSuccess /></UserProtectedRoute>} />
+        <Route path="/user/orders" element={<UserProtectedRoute><Orders /></UserProtectedRoute>} />
+        <Route path="/user/trackOrder" element={<UserProtectedRoute><TrackOrder /></UserProtectedRoute>} />
+        <Route path="/user/Wallet" element={<UserProtectedRoute><Wallet /></UserProtectedRoute>} />
+        <Route path="/user/paymentFailed" element={<UserProtectedRoute><PaymentFailed /></UserProtectedRoute>} />
+        <Route path="/user/reviews" element={<Reviews />} />
+        <Route path="/user/referrals" element={<UserProtectedRoute><Referrals /></UserProtectedRoute>} />
+        <Route path="/user/about" element={<About />} />
+        <Route path="/user/explore" element={<Explore />} />
+        <Route path="/notfoundpage" element={<NotFoundPage />} />
+
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/customerManagement" element={<AdminProtectedRoute><CustomerManagement /></AdminProtectedRoute>} />
+        <Route path="/admin/categoryManagement" element={<AdminProtectedRoute><CategoryManagement /></AdminProtectedRoute>} />
+        <Route path="/admin/productManagement" element={<AdminProtectedRoute><ProductManagement /></AdminProtectedRoute>} />
+        <Route path="/admin/productManagement/addEditProduct" element={<AdminProtectedRoute><AddEditProduct /></AdminProtectedRoute>} />
+        <Route path="/admin/productManagement/addEditProduct/:id" element={<AdminProtectedRoute><AddEditProduct /></AdminProtectedRoute>} />
+        <Route path="/admin/brandManagement" element={<AdminProtectedRoute><BrandManagement /></AdminProtectedRoute>} />
+        <Route path="/admin/couponManagement" element={<AdminProtectedRoute><CouponManagement /></AdminProtectedRoute>} />
+        <Route path="/admin/orderManagement" element={<AdminProtectedRoute><OrderManagement /></AdminProtectedRoute>} />
+        <Route path="/admin/orderManagement/orderDetails" element={<AdminProtectedRoute><OrderDetails /></AdminProtectedRoute>} />
+        <Route path="/admin/dashboard" element={<AdminProtectedRoute><Dashboard /></AdminProtectedRoute>} />
+        <Route path="/admin/salesReport" element={<AdminProtectedRoute><SalesReport /></AdminProtectedRoute>} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </BrowserRouter>
 
-      <ToastContainer position="top-right" autoClose={5000}
-/>
-   </>
+    <MinimalToastContainer />
+  </>
   )
 }
 

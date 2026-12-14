@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './CouponManagement.css';
 import { useForm } from 'react-hook-form';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 import axiosInstance from '../../../utils/axiosInstance';
 import AdminSidebar from "../../../partials/AdminSidebar/AdminSidebar";
 
@@ -209,7 +208,6 @@ export default function CouponManagement() {
   return (
     <>
       <AdminSidebar />
-      <ToastContainer position="top-right" autoClose={3000} />
 
       <div className="coupon-page-container">
         {/* Header Section */}

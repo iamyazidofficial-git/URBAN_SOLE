@@ -7,8 +7,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { addToCart } from '../../../redux/slices/cartSlice'
 import { addToWishlist, removeFromWishlist, fetchWishlist } from '../../../redux/slices/wishlistSlice'
 import axiosInstance from '../../../utils/axiosInstance'
-import { toast, ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { toast } from 'react-toastify'
 import { optimizeCloudinaryUrl } from '../../../utils/imageOptimizer'
 
 const ProductDetails = () => {
@@ -18,7 +17,7 @@ const ProductDetails = () => {
 
   const initialProduct = location.state?.product || {}
   const [product, setProduct] = useState(initialProduct)
-  const { _id, name, price, description, brand, category, countryOfOrgin,averageRating, offer, status, vartiant = [] } = product
+  const { _id, name, price, description, brand, category, countryOfOrgin, averageRating, offer, status, vartiant = [] } = product
   const cartItems = useSelector((state) => state.cart?.items || []);
 
   useEffect(() => {
@@ -67,16 +66,14 @@ const ProductDetails = () => {
   const [avgRating, setAvgRating] = useState(0);
   const [totalReviewsCount, setTotalReviewsCount] = useState(0);
 
-  const [toastMessage, setToastMessage] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(null);
 
   const showToast = (msg, type = "success") => {
     if (type === "warn" || type === "error") {
-      toast.warn(msg);
+      toast.error(msg);
     } else {
       toast.success(msg);
     }
-    setTimeout(() => setToastMessage(""), 3000);
   };
 
   const currentVariant = vartiant[selectedVariantIndex] || {};
@@ -127,7 +124,7 @@ const ProductDetails = () => {
     };
     if (_id) fetchRelated();
   }, [_id, brand])
-  
+
   const isProductInWishlist = wishlistItems.some(
     item => (typeof item === 'string' ? item : item?._id) === _id
   );
@@ -174,8 +171,8 @@ const ProductDetails = () => {
     const existingCartItem = cartItems.find(item => {
       const prodId = typeof item.product === 'object' ? item.product?._id : (item.product || item._id);
       return prodId === _id &&
-             Number(item.size) === Number(selectedSize) &&
-             item.colour === currentVariant.colour;
+        Number(item.size) === Number(selectedSize) &&
+        item.colour === currentVariant.colour;
     });
 
     const quantityAlreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
@@ -214,7 +211,7 @@ const ProductDetails = () => {
         size: selectedSize,
         colour: currentVariant.colour,
         img: images[activeImg] || images[0],
-        quantity: quantity, 
+        quantity: quantity,
         stock: currentStock
       }));
 
@@ -292,7 +289,7 @@ const ProductDetails = () => {
           offer: Number(offer) || 0,
           status: status,
           stock: currentStock
-        }] 
+        }]
       }
     });
   };
@@ -345,8 +342,8 @@ const ProductDetails = () => {
     const existingCartItem = cartItems.find(item => {
       const prodId = typeof item.product === 'object' ? item.product?._id : (item.product || item._id);
       return prodId === selectedRelatedProduct._id &&
-             Number(item.size) === Number(selectedRelSize) &&
-             item.colour === currentRelVariant.colour;
+        Number(item.size) === Number(selectedRelSize) &&
+        item.colour === currentRelVariant.colour;
     });
 
     const quantityAlreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
@@ -361,8 +358,8 @@ const ProductDetails = () => {
       return;
     }
 
-    const discountedPrice = selectedRelatedProduct.offer && selectedRelatedProduct.offer > 0 
-      ? Math.round(selectedRelatedProduct.price - (selectedRelatedProduct.price * selectedRelatedProduct.offer) / 100) 
+    const discountedPrice = selectedRelatedProduct.offer && selectedRelatedProduct.offer > 0
+      ? Math.round(selectedRelatedProduct.price - (selectedRelatedProduct.price * selectedRelatedProduct.offer) / 100)
       : selectedRelatedProduct.price;
 
     try {
@@ -375,7 +372,7 @@ const ProductDetails = () => {
         size: selectedRelSize,
         colour: currentRelVariant.colour || "Default",
         img: currentRelVariant.images?.[0] || selectedRelatedProduct.image,
-        quantity: 1, 
+        quantity: 1,
         stock: currentStock
       }));
 
@@ -396,9 +393,8 @@ const ProductDetails = () => {
   return (
     <div className="us-page-wrapper">
       <Navbar />
-      <ToastContainer position="top-right" autoClose={3000} />
 
-      <nav className="us-breadcrumb" aria-label="Breadcrumb" style={{marginTop:50}}>
+      <nav className="us-breadcrumb" aria-label="Breadcrumb" style={{ marginTop: 50 }}>
         <ol className="us-breadcrumb-list">
           <li><a href="/user/home">HOME</a></li>
           <li className="us-separator">/</li>
@@ -406,19 +402,12 @@ const ProductDetails = () => {
         </ol>
       </nav>
 
-      {/* Floating Toast Notification */}
-      {toastMessage && (
-        <div className="custom-toast-notification">
-          {toastMessage}
-        </div>
-      )}
-
       <main className="us-main-content">
         <div className="us-product-layout">
-          
+
           {/* Left Column: Images with Smooth In-Place Hover Magnification & Click Zoom */}
           <div className="us-product-gallery">
-            <div 
+            <div
               className="us-main-image-box"
               onMouseEnter={() => setShowMagnifier(true)}
               onMouseLeave={() => setShowMagnifier(false)}
@@ -427,9 +416,9 @@ const ProductDetails = () => {
               title="Hover to zoom • Click to expand"
             >
               {images.length > 0 ? (
-                <img 
-                  src={optimizeCloudinaryUrl(images[activeImg] || images[0], 1000)} 
-                  alt={name} 
+                <img
+                  src={optimizeCloudinaryUrl(images[activeImg] || images[0], 1000)}
+                  alt={name}
                   className={`us-main-img ${showMagnifier ? 'zoomed' : ''}`}
                   style={{
                     transformOrigin: `${mousePosition.x}% ${mousePosition.y}%`,
@@ -449,8 +438,8 @@ const ProductDetails = () => {
                 </div>
               )}
 
-              <button 
-                className={`us-fav-btn ${isProductInWishlist ? 'active' : ''}`} 
+              <button
+                className={`us-fav-btn ${isProductInWishlist ? 'active' : ''}`}
                 aria-label="favorite"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -458,8 +447,8 @@ const ProductDetails = () => {
                 }}
                 style={{ color: isProductInWishlist ? '#000' : '#6b7280' }}
               >
-                <span 
-                  className="material-symbols-outlined" 
+                <span
+                  className="material-symbols-outlined"
                   style={{ fontVariationSettings: isProductInWishlist ? "'FILL' 1" : "'FILL' 0" }}
                 >
                   favorite
@@ -471,8 +460,8 @@ const ProductDetails = () => {
             {images.length > 0 && (
               <div className="us-thumbnails-grid">
                 {images.map((img, idx) => (
-                  <button 
-                    key={idx} 
+                  <button
+                    key={idx}
                     className={`us-thumb-btn ${activeImg === idx ? 'active' : ''}`}
                     onClick={() => setActiveImg(idx)}
                   >
@@ -494,11 +483,11 @@ const ProductDetails = () => {
               </div>
               <div className="us-price-row">
                 <span className="us-current-price">
-                  ₹{offer && offer > 0 
-                    ? Math.round(price - (price * offer) / 100) 
+                  ₹{offer && offer > 0
+                    ? Math.round(price - (price * offer) / 100)
                     : price}
                 </span>
-                {offer>0 &&(<span className="us-original-price">₹{price}</span>)}
+                {offer > 0 && (<span className="us-original-price">₹{price}</span>)}
                 <span className="us-discount-badge">SPECIAL OFFER</span>
               </div>
               <span className="us-tax-text">Inclusive of all taxes</span>
@@ -521,8 +510,8 @@ const ProductDetails = () => {
               </span>
               <div className="us-color-options">
                 {vartiant.map((v, index) => (
-                  <button 
-                    key={v._id || index} 
+                  <button
+                    key={v._id || index}
                     className={`us-color-btn ${selectedVariantIndex === index ? 'active' : ''}`}
                     onClick={() => setSelectedVariantIndex(index)}
                     title={v.colour}
@@ -546,8 +535,8 @@ const ProductDetails = () => {
                   const isSelected = selectedSize === inv.size;
 
                   return (
-                    <button 
-                      key={inv.size} 
+                    <button
+                      key={inv.size}
                       className={`us-size-btn ${isSelected ? 'active' : ''} ${isOutOfStock ? 'disabled' : ''}`}
                       onClick={() => !isOutOfStock && setSelectedSize(inv.size)}
                       disabled={isOutOfStock}
@@ -571,7 +560,7 @@ const ProductDetails = () => {
               <div className="us-qty-selector">
                 <button onClick={() => setQuantity(prev => Math.max(1, prev - 1))}>−</button>
                 <span>{quantity}</span>
-                <button 
+                <button
                   onClick={() => {
                     const currentStock = getStockForSize(selectedSize);
                     if (quantity >= 5) {
@@ -595,8 +584,8 @@ const ProductDetails = () => {
             {/* CTA Buttons */}
             <div className="us-cta-group">
               <div className="us-main-cta-row">
-                <button 
-                  className="us-btn-add-cart" 
+                <button
+                  className="us-btn-add-cart"
                   disabled={selectedSize === null || getStockForSize(selectedSize) <= 0}
                   onClick={() => {
                     const token = localStorage.getItem("token");
@@ -612,8 +601,8 @@ const ProductDetails = () => {
                 >
                   ADD TO CART
                 </button>
-                <button 
-                  className="us-btn-buy-now" 
+                <button
+                  className="us-btn-buy-now"
                   disabled={selectedSize === null || getStockForSize(selectedSize) <= 0}
                   onClick={() => {
                     const token = localStorage.getItem("token");
@@ -631,12 +620,12 @@ const ProductDetails = () => {
                 </button>
               </div>
               <button className="us-btn-wishlist" onClick={handleWishlistToggle}>
-                <span 
-                  className="material-symbols-outlined" 
+                <span
+                  className="material-symbols-outlined"
                   style={{ fontVariationSettings: isProductInWishlist ? "'FILL' 1" : "'FILL' 0" }}
                 >
                   favorite
-                </span> 
+                </span>
                 {isProductInWishlist ? 'REMOVE FROM WISHLIST' : 'ADD TO WISHLIST'}
               </button>
             </div>
@@ -754,13 +743,13 @@ const ProductDetails = () => {
                   item => (typeof item === 'string' ? item : item?._id) === relProduct._id
                 );
 
-                const discountedPrice = relProduct.offer && relProduct.offer > 0 
-                  ? Math.round(relProduct.price - (relProduct.price * relProduct.offer) / 100) 
+                const discountedPrice = relProduct.offer && relProduct.offer > 0
+                  ? Math.round(relProduct.price - (relProduct.price * relProduct.offer) / 100)
                   : relProduct.price;
 
                 return (
-                  <div 
-                    className="us-trend-card" 
+                  <div
+                    className="us-trend-card"
                     key={relProduct._id}
                     onClick={() => {
                       navigate("/user/productDetails", { state: { product: relProduct } });
@@ -769,7 +758,7 @@ const ProductDetails = () => {
                   >
                     <div className="us-trend-img-box">
                       <img src={optimizeCloudinaryUrl(relImg, 400)} alt={relProduct.name} loading="lazy" decoding="async" />
-                      <button 
+                      <button
                         className={`us-trend-fav-btn ${isRelInWishlist ? 'active' : ''}`}
                         onClick={async (e) => {
                           e.stopPropagation();
@@ -786,8 +775,8 @@ const ProductDetails = () => {
                           }
                         }}
                       >
-                        <span 
-                          className="material-symbols-outlined" 
+                        <span
+                          className="material-symbols-outlined"
                           style={{ fontVariationSettings: isRelInWishlist ? "'FILL' 1" : "'FILL' 0" }}
                         >
                           favorite
@@ -805,9 +794,9 @@ const ProductDetails = () => {
                       <p className="us-trend-desc">
                         {typeof relProduct.category === 'object' ? relProduct.category?.name : (relProduct.category || "Footwear")}
                       </p>
-                      
+
                       {/* Open Color & Size Selection Modal for Related Product */}
-                      <button 
+                      <button
                         className="us-trend-cart-btn"
                         onClick={(e) => handleOpenRelatedCartModal(e, relProduct)}
                       >
@@ -830,24 +819,24 @@ const ProductDetails = () => {
             <div className="us-lightbox-header">
               <span className="us-lightbox-title">{name} - Image {activeImg + 1} of {images.length}</span>
               <div className="us-lightbox-controls">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="us-lightbox-btn"
                   onClick={() => setZoomLevel(prev => Math.min(3, +(prev + 0.5).toFixed(1)))}
                   title="Zoom In"
                 >
                   <span className="material-symbols-outlined">zoom_in</span>
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="us-lightbox-btn"
                   onClick={() => setZoomLevel(prev => Math.max(1, +(prev - 0.5).toFixed(1)))}
                   title="Zoom Out"
                 >
                   <span className="material-symbols-outlined">zoom_out</span>
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="us-lightbox-btn close"
                   onClick={() => setIsZoomModalOpen(false)}
                   title="Close"
@@ -859,8 +848,8 @@ const ProductDetails = () => {
 
             <div className="us-lightbox-image-wrap">
               {images.length > 1 && (
-                <button 
-                  className="us-lightbox-arrow prev" 
+                <button
+                  className="us-lightbox-arrow prev"
                   onClick={() => setActiveImg(prev => (prev === 0 ? images.length - 1 : prev - 1))}
                   title="Previous image"
                 >
@@ -868,16 +857,16 @@ const ProductDetails = () => {
                 </button>
               )}
               <div className="us-lightbox-zoom-container">
-                <img 
-                  src={images[activeImg] || images[0]} 
-                  alt={name} 
-                  className="us-lightbox-img" 
+                <img
+                  src={images[activeImg] || images[0]}
+                  alt={name}
+                  className="us-lightbox-img"
                   style={{ transform: `scale(${zoomLevel})` }}
                 />
               </div>
               {images.length > 1 && (
-                <button 
-                  className="us-lightbox-arrow next" 
+                <button
+                  className="us-lightbox-arrow next"
                   onClick={() => setActiveImg(prev => (prev === images.length - 1 ? 0 : prev + 1))}
                   title="Next image"
                 >
@@ -889,8 +878,8 @@ const ProductDetails = () => {
             {images.length > 1 && (
               <div className="us-lightbox-thumbs">
                 {images.map((img, idx) => (
-                  <button 
-                    key={idx} 
+                  <button
+                    key={idx}
                     className={`us-lightbox-thumb ${activeImg === idx ? 'active' : ''}`}
                     onClick={() => setActiveImg(idx)}
                   >
@@ -909,8 +898,8 @@ const ProductDetails = () => {
         const currentRelVar = relVariants[selectedRelVariantIndex] || relVariants[0] || {};
         const relInvList = currentRelVar.inventory || [];
         const relImg = currentRelVar.images?.[0] || selectedRelatedProduct.image;
-        const relDiscountedPrice = selectedRelatedProduct.offer && selectedRelatedProduct.offer > 0 
-          ? Math.round(selectedRelatedProduct.price - (selectedRelatedProduct.price * selectedRelatedProduct.offer) / 100) 
+        const relDiscountedPrice = selectedRelatedProduct.offer && selectedRelatedProduct.offer > 0
+          ? Math.round(selectedRelatedProduct.price - (selectedRelatedProduct.price * selectedRelatedProduct.offer) / 100)
           : selectedRelatedProduct.price;
         const relStockForSelectedSize = (() => {
           const item = relInvList.find(inv => Number(inv.size) === Number(selectedRelSize));
@@ -997,7 +986,7 @@ const ProductDetails = () => {
                   </div>
                   {selectedRelSize !== null && (
                     <p className="us-modal-stock-hint" style={{ color: relStockForSelectedSize > 0 ? '#10b981' : '#ef4444' }}>
-                      {relStockForSelectedSize > 0 
+                      {relStockForSelectedSize > 0
                         ? `In Stock: ${relStockForSelectedSize} pairs available for UK ${selectedRelSize}`
                         : `Out of stock for UK ${selectedRelSize}`}
                     </p>
@@ -1009,9 +998,9 @@ const ProductDetails = () => {
                 <button type="button" className="us-modal-btn-cancel" onClick={handleCloseRelatedCartModal}>
                   Cancel
                 </button>
-                <button 
-                  type="button" 
-                  className="us-modal-btn-confirm" 
+                <button
+                  type="button"
+                  className="us-modal-btn-confirm"
                   onClick={handleConfirmRelatedAddToCart}
                   disabled={selectedRelSize === null || relStockForSelectedSize <= 0}
                 >
@@ -1033,7 +1022,7 @@ const ProductDetails = () => {
               </h3>
               <button type="button" className="us-modal-close-btn" onClick={() => setShowConfirmModal(null)}>✕</button>
             </div>
-            
+
             <div className="us-modal-body">
               {showConfirmModal === "cart" ? (
                 <p style={{ fontSize: '14px', color: '#4b5563', lineHeight: '1.5' }}>
@@ -1047,16 +1036,16 @@ const ProductDetails = () => {
             </div>
 
             <div className="us-modal-footer">
-              <button 
-                type="button" 
-                className="us-modal-btn-cancel" 
+              <button
+                type="button"
+                className="us-modal-btn-cancel"
                 onClick={() => setShowConfirmModal(null)}
               >
                 Cancel
               </button>
-              <button 
-                type="button" 
-                className="us-modal-btn-confirm" 
+              <button
+                type="button"
+                className="us-modal-btn-confirm"
                 onClick={showConfirmModal === "cart" ? executeAddToCart : buy}
               >
                 Confirm

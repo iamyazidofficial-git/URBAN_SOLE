@@ -15,7 +15,7 @@
   max-width: 1280px;
   width: 100%;
   margin: 0 auto;
-  padding: 0 64px 120px 64px;
+  padding: 0 64px 100px 64px;
 }
 
 .ms-header {
@@ -187,7 +187,7 @@
 .ms-card-body {
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-areas: 
+  grid-template-areas:
     "name price"
     "category category"
     "rating rating"
@@ -301,7 +301,8 @@
   transition: all 0.2s;
 }
 
-.ms-page-btn.active, .ms-page-btn:hover:not(:disabled) {
+.ms-page-btn.active,
+.ms-page-btn:hover:not(:disabled) {
   background-color: #000000;
   color: #ffffff;
   border-color: #000000;
@@ -446,13 +447,16 @@
   .ms-grid {
     grid-template-columns: 1fr;
   }
+
   .ms-experience-grid {
     grid-template-columns: 1fr;
     gap: 40px;
   }
+
   .ms-experience-item:not(:last-child):after {
     display: none;
   }
+
   .ms-main-content {
     padding: 0 20px 80px 20px;
   }

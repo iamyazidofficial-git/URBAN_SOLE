@@ -3,15 +3,14 @@ import './Reviews.css';
 import Navbar from '../../../partials/navbar/Navbar.jsx';
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 import axiosInstance from '../../../utils/axiosInstance';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 import Loader from '../../../partials/Loader/Loader';
 import { Link } from 'react-router-dom';
 
 const Reviews = () => {
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(false);
-    
+
     // Custom Modal States
     const [showModal, setShowModal] = useState(false);
     const [reviewToDelete, setReviewToDelete] = useState(null);
@@ -80,7 +79,6 @@ const Reviews = () => {
     return (
         <div className="mr-page-wrapper">
             <Navbar />
-            <ToastContainer />
             {loading && <Loader />}
 
             <div className="mr-main-content">
@@ -109,8 +107,8 @@ const Reviews = () => {
                                             Purchased: {new Date(rev.createdAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}
                                         </p>
                                     </div>
-                                    <button 
-                                        className="mr-delete-btn" 
+                                    <button
+                                        className="mr-delete-btn"
                                         onClick={() => openDeleteModal(rev._id)}
                                     >
                                         DELETE

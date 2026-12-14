@@ -10,7 +10,7 @@ import 'react-toastify/dist/ReactToastify.css'
 
 const ProductManagement = () => {
 
-    //-------------------STATES-------------------
+  //-------------------STATES-------------------
 
   const [products, setProducts] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
@@ -21,7 +21,7 @@ const ProductManagement = () => {
   const [deleteModalProductId, setDeleteModalProductId] = useState(null)
   const navigate = useNavigate()
 
-    //-------------------GET-------------------
+  //-------------------GET-------------------
 
   const getProducts = async (page = currentPage, searchQuery = search) => {
     try {
@@ -36,14 +36,14 @@ const ProductManagement = () => {
     }
   }
 
-    //-------------------SEARCH-------------------
+  //-------------------SEARCH-------------------
 
-const handleSearch = (eOrString) => {
-  const searchTerm = typeof eOrString === 'string' ? eOrString : eOrString.target.value
+  const handleSearch = (eOrString) => {
+    const searchTerm = typeof eOrString === 'string' ? eOrString : eOrString.target.value
 
-  setSearch(searchTerm)
-  setCurrentPage(1)
-}
+    setSearch(searchTerm)
+    setCurrentPage(1)
+  }
 
   //-------------------TOGGLE------------------
 
@@ -54,12 +54,12 @@ const handleSearch = (eOrString) => {
         getProducts(currentPage, search)
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message||"Something went wrong")
+      toast.error(error?.response?.data?.message || "Something went wrong")
       console.error("Error toggling status", error)
     }
   }
 
-    //-------------------DELETE CONFIRM-------------------
+  //-------------------DELETE CONFIRM-------------------
 
   const confirmDelete = async () => {
     if (!deleteModalProductId) return
@@ -78,7 +78,7 @@ const handleSearch = (eOrString) => {
     }
   }
 
-    //-------------------NEXT PAGE-------------------
+  //-------------------NEXT PAGE-------------------
 
   const changePage = (type) => {
     if (type === "next" && currentPage < totalPages) {
@@ -88,7 +88,7 @@ const handleSearch = (eOrString) => {
     }
   }
 
-    //-------------------FETCH CALL-------------------
+  //-------------------FETCH CALL-------------------
 
   useEffect(() => {
     getProducts(currentPage, search)
@@ -98,9 +98,11 @@ const handleSearch = (eOrString) => {
     <>
       <AdminSidebar />
 
-         <ToastContainer position="top-right" autoClose={3000} />
+      <ToastContainer position="top-right" autoClose={3000} />
 
-        {/*-------------------ADD PRODUCT----------------*/}
+      <ToastContainer position="top-right" autoClose={3000} />
+
+      {/*-------------------ADD PRODUCT----------------*/}
 
       <div className="category-management-container">
         {/* Top Header Section */}
@@ -122,7 +124,7 @@ const handleSearch = (eOrString) => {
         {/*-------------------SEARCHBAR----------------*/}
 
         <div className="category-search-container">
-         <SearchBar
+          <SearchBar
             value={search}
             onChange={handleSearch}
             onClear={() => {
@@ -166,11 +168,11 @@ const handleSearch = (eOrString) => {
                         {thumbImage && <img src={thumbImage} alt={product.name} style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '4px' }} />}
                         <span>{product.name}</span>
                       </td>
-                      
+
                       <td>
-                        <button 
-                          className="action-btn" 
-                          title="View Variants" 
+                        <button
+                          className="action-btn"
+                          title="View Variants"
                           onClick={() => setSelectedProductVariants(product.vartiant || [])}
                           style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f3f4f6', padding: '6px 10px', borderRadius: '6px', border: 'none', cursor: 'pointer' }}
                         >
@@ -183,18 +185,18 @@ const handleSearch = (eOrString) => {
                       </td>
 
                       <td>{product.brand?.name || '-'}</td>
-                      
-<td style={{ textAlign: "center" }}>
-  ₹{product.offer && product.offer > 0 
-    ? Math.round(product.price - (product.price * product.offer) / 100) 
-    : product.price}
-</td>                      
+
+                      <td style={{ textAlign: "center" }}>
+                        ₹{product.offer && product.offer > 0
+                          ? Math.round(product.price - (product.price * product.offer) / 100)
+                          : product.price}
+                      </td>
                       <td style={{ textAlign: "center" }}>
                         <span className={`status-badge ${product.status?.toLowerCase()}`}>
                           {product.status}
                         </span>
                       </td>
-                      
+
                       <td style={{ textAlign: "center" }}>
                         {product.offer ? (
                           <span className="offer-badge">{product.offer}%</span>
@@ -214,17 +216,17 @@ const handleSearch = (eOrString) => {
                             <span className="toggle-slider"></span>
                           </label>
 
-                          <button 
-                            className="action-btn" 
-                            title="Edit" 
+                          <button
+                            className="action-btn"
+                            title="Edit"
                             onClick={() => navigate(`/admin/productManagement/addEditProduct/${product._id}`)}
                           >
                             <Pencil size={16} />
                           </button>
-                          
-                          <button 
-                            className="action-btn delete-action" 
-                            title="Delete" 
+
+                          <button
+                            className="action-btn delete-action"
+                            title="Delete"
                             onClick={() => setDeleteModalProductId(product._id)}
                           >
                             <Trash2 size={16} />
@@ -244,17 +246,17 @@ const handleSearch = (eOrString) => {
               Showing page {currentPage} of {totalPages || 1} ({totalProducts} total entries)
             </span>
             <div className="pagination">
-              <button 
-                className="page-btn" 
-                onClick={() => changePage("prev")} 
+              <button
+                className="page-btn"
+                onClick={() => changePage("prev")}
                 disabled={currentPage === 1}
               >
                 Prev
               </button>
               <button className="page-btn active">{currentPage}</button>
-              <button 
-                className="page-btn" 
-                onClick={() => changePage("next")} 
+              <button
+                className="page-btn"
+                onClick={() => changePage("next")}
                 disabled={currentPage >= totalPages}
               >
                 Next

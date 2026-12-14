@@ -9,8 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { addToCart } from "../../../redux/slices/cartSlice"
 import { useDispatch, useSelector } from 'react-redux'
 import { addToWishlist, removeFromWishlist, fetchWishlist } from "../../../redux/slices/wishlistSlice"
-import { toast, ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { toast } from 'react-toastify'
 import Loader from '../../../partials/Loader/Loader'
 import { optimizeCloudinaryUrl } from '../../../utils/imageOptimizer'
 
@@ -20,7 +19,7 @@ const Men = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [isFilter, setIsFilter] = useState(false)
-  const[loading,setLoading]=useState(false)
+  const [loading, setLoading] = useState(false)
   const [activeFilters, setActiveFilters] = useState({
     categories: [],
     price: '',
@@ -32,7 +31,7 @@ const Men = () => {
   const [sortBy, setSortBy] = useState('newest')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  
+
   // Cart & Size Selection Modal State
   const [selectedProductForCart, setSelectedProductForCart] = useState(null)
   const [selectedVariant, setSelectedVariant] = useState(null)
@@ -53,7 +52,7 @@ const Men = () => {
     const token = localStorage.getItem("token")
 
     if (token && (!wishlistState?.wishlist?.products || wishlistItems.length === 0)) {
-        dispatch(fetchWishlist())
+      dispatch(fetchWishlist())
     }
   }, [dispatch])
 
@@ -65,7 +64,7 @@ const Men = () => {
 
   const handleApplyFilters = (filters) => {
     setActiveFilters(filters)
-    setCurrentPage(1) 
+    setCurrentPage(1)
   }
 
   const getProducts = async (signal) => {
@@ -78,7 +77,7 @@ const Men = () => {
       const colorQuery = activeFilters.color || ''
 
       const url = `/user/product/getProducts?gender=Men&category=${encodeURIComponent(categoryQuery)}&brand=${encodeURIComponent(brandQuery)}&price=${encodeURIComponent(priceQuery)}&color=${encodeURIComponent(colorQuery)}&size=${encodeURIComponent(sizeQuery)}&search=${encodeURIComponent(debouncedSearch)}&sort=${encodeURIComponent(sortBy)}&page=${currentPage}&limit=8`
-      
+
       const response = await axiosInstance.get(url, { signal })
       if (response.data?.success === true) {
         const fetchedProducts = response.data?.data || []
@@ -112,7 +111,7 @@ const Men = () => {
 
   // ADD TO CART CLICK HANDLER
   const handleOpenCartModal = (e, product) => {
-    e.stopPropagation() 
+    e.stopPropagation()
     const token = localStorage.getItem("token")
     if (!token) {
       if (!toast.isActive("session-expired")) {
@@ -127,77 +126,77 @@ const Men = () => {
   }
 
 
-//-----------------CONFIRM ADD TO CART--------------------
+  //-----------------CONFIRM ADD TO CART--------------------
 
-const handleConfirmAddToCart = async () => {
-  if (!selectedSize || !selectedVariant) return
+  const handleConfirmAddToCart = async () => {
+    if (!selectedSize || !selectedVariant) return
 
-  // 1. Find max stock available for this specific variant & size
-  let currentStock = 10
-  if (selectedVariant && selectedVariant.inventory) {
-    const invItem = selectedVariant.inventory.find(i => Number(i.size) === Number(selectedSize))
-    if (invItem) {
-      currentStock = invItem.quantity
+    // 1. Find max stock available for this specific variant & size
+    let currentStock = 10
+    if (selectedVariant && selectedVariant.inventory) {
+      const invItem = selectedVariant.inventory.find(i => Number(i.size) === Number(selectedSize))
+      if (invItem) {
+        currentStock = invItem.quantity
+      }
     }
-  }
 
-  // 2. Calculate how many of this product (matching size & color/variant) are already in the cart
-  const existingCartItem = cartItems.find(item => {
-    const prodId = typeof item.product === 'object' ? item.product?._id : (item.product || item._id);
-    return prodId === selectedProductForCart._id &&
-           Number(item.size) === Number(selectedSize) &&
-           item.colour === selectedVariant.colour;
-  });
-
-  const quantityAlreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
-
-  // 3. Apply client-side checks matching your backend rules
-  if (quantityAlreadyInCart >= 5) {
-    toast.warn("Already have 5 quantity its maximum", {
-      position: "top-right",
-      autoClose: 3000
+    // 2. Calculate how many of this product (matching size & color/variant) are already in the cart
+    const existingCartItem = cartItems.find(item => {
+      const prodId = typeof item.product === 'object' ? item.product?._id : (item.product || item._id);
+      return prodId === selectedProductForCart._id &&
+        Number(item.size) === Number(selectedSize) &&
+        item.colour === selectedVariant.colour;
     });
-    return;
-  }
 
-  if (quantityAlreadyInCart >= currentStock) {
-    toast.warn(`Already have ${quantityAlreadyInCart} its maximum stock`, {
-      position: "top-right",
-      autoClose: 3000
-    });
-    return;
-  }
+    const quantityAlreadyInCart = existingCartItem ? existingCartItem.quantity : 0;
 
-  try {
-    const resultAction = await dispatch(addToCart({
-      _id: selectedProductForCart._id,
-      name: selectedProductForCart.name,
-      brand: selectedProductForCart.brand,
-      price: selectedProductForCart.price,
-      size: selectedSize,
-      colour: selectedVariant.colour,
-      img: selectedVariant?.images?.[0] || selectedProductForCart.image,
-      stock: currentStock
-    }))
-
-    // Check if the createAsyncThunk was rejected or returned an error message from backend
-    if (addToCart.rejected.match(resultAction)) {
-      const errorMessage = resultAction.payload?.message || resultAction.payload || "Failed to add product to cart."
-      toast.warn(errorMessage, { position: "top-right", autoClose: 3000 })
+    // 3. Apply client-side checks matching your backend rules
+    if (quantityAlreadyInCart >= 5) {
+      toast.error("Already have 5 quantity its maximum", {
+        position: "top-right",
+        autoClose: 3000
+      });
       return;
     }
 
-    toast.success("Added to cart successfully!")
-  } catch (error) {
-    console.error("Failed to add to cart:", error)
-    toast.error(error?.message || "Failed to add product to cart.")
-  } finally {
-    handleCancelCartModal()
-    setSelectedProductForCart(null)
-    setSelectedVariant(null)
-    setSelectedSize(null)
+    if (quantityAlreadyInCart >= currentStock) {
+      toast.error(`Already have ${quantityAlreadyInCart} its maximum stock`, {
+        position: "top-right",
+        autoClose: 3000
+      });
+      return;
+    }
+
+    try {
+      const resultAction = await dispatch(addToCart({
+        _id: selectedProductForCart._id,
+        name: selectedProductForCart.name,
+        brand: selectedProductForCart.brand,
+        price: selectedProductForCart.price,
+        size: selectedSize,
+        colour: selectedVariant.colour,
+        img: selectedVariant?.images?.[0] || selectedProductForCart.image,
+        stock: currentStock
+      }))
+
+      // Check if the createAsyncThunk was rejected or returned an error message from backend
+      if (addToCart.rejected.match(resultAction)) {
+        const errorMessage = resultAction.payload?.message || resultAction.payload || "Failed to add product to cart."
+        toast.error(errorMessage, { position: "top-right", autoClose: 3000 })
+        return;
+      }
+
+      toast.success("Added to cart successfully!")
+    } catch (error) {
+      console.error("Failed to add to cart:", error)
+      toast.error(error?.message || "Failed to add product to cart.")
+    } finally {
+      handleCancelCartModal()
+      setSelectedProductForCart(null)
+      setSelectedVariant(null)
+      setSelectedSize(null)
+    }
   }
-}
 
   const handleCancelCartModal = () => {
     setSelectedProductForCart(null)
@@ -205,7 +204,7 @@ const handleConfirmAddToCart = async () => {
     setSelectedVariant(null)
   }
 
-//-----------------CONFIRM ADD TO WISHLIST--------------------
+  //-----------------CONFIRM ADD TO WISHLIST--------------------
 
   const handleAddToWishlist = async (product) => {
     const token = localStorage.getItem("token")
@@ -216,14 +215,14 @@ const handleConfirmAddToCart = async () => {
       navigate("/user/login")
       return
     }
-    console.log("Cart",cartItems)
+    console.log("Cart", cartItems)
     const isInCart = cartItems.some(item => {
       const prodId = typeof item.product === 'object' ? item.product?._id : item.product;
       return prodId === product._id;
     });
 
     if (isInCart) {
-      toast.warn("This product is already in your cart!", {
+      toast.error("This product is already in your cart!", {
         position: "top-right",
         autoClose: 3000
       });
@@ -234,16 +233,15 @@ const handleConfirmAddToCart = async () => {
       await dispatch(addToWishlist(product._id)).unwrap();
       toast.success("Added to wishlist successfully!");
     } catch (error) {
-      console.log("EEEEEE",error)
-      toast.error(error?.message|| "Failed to add to wishlist");
+      console.log("EEEEEE", error)
+      toast.error(error?.message || "Failed to add to wishlist");
     }
   }
 
   return (
     <div className="ms-page-wrapper">
       <Navbar />
-      <ToastContainer position="top-right" autoClose={3000} />
-      {loading &&<Loader/>}
+      {loading && <Loader />}
 
       <UserFilter
         isOpen={isFilter}
@@ -251,7 +249,7 @@ const handleConfirmAddToCart = async () => {
         initialFilters={activeFilters}
         onApplyFilters={handleApplyFilters}
       />
-      
+
       <main className="ms-main-content">
         {/* Header */}
         <header className="ms-header">
@@ -267,11 +265,11 @@ const handleConfirmAddToCart = async () => {
               FILTER
             </button>
 
-            <SearchBar 
+            <SearchBar
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
-                setCurrentPage(1) 
+                setCurrentPage(1)
               }}
               onClear={() => setSearchQuery('')}
             />
@@ -280,7 +278,7 @@ const handleConfirmAddToCart = async () => {
           <div className="ms-toolbar-right">
             <span className="ms-sort-text">SORT BY:</span>
             <div className="ms-sort-select-container">
-              <select 
+              <select
                 className="ms-sort-box-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
@@ -298,14 +296,14 @@ const handleConfirmAddToCart = async () => {
         {/*---------------------PRODUCT GRID------------------*/}
 
         {products.length === 0 ? (
-           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+          <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <p style={{ fontSize: '1.25rem', color: '#222', marginBottom: '8px', fontWeight: '600' }}>
               No products found.
             </p>
             <p style={{ fontSize: '0.95rem', color: '#6b7280', marginBottom: '24px' }}>
               We couldn't find anything matching your search or applied filters.
             </p>
-            <button 
+            <button
               onClick={() => {
                 setSearchQuery('')
                 setActiveFilters({
@@ -332,158 +330,106 @@ const handleConfirmAddToCart = async () => {
             </button>
           </div>
         ) : (
-     
-        <div className="ms-grid">
-          {products.map((product) => {
-            const firstVariantImage = product.vartiant?.[0]?.images?.[0] || product.image
-            const inWishlist = isProductInWishlist(product._id)
 
-            return (
-              <div 
-                className="ms-card" 
-                onClick={() => navigate("/user/productDetails", { state: { product: product } })} 
-                key={product._id || product.id}
-              >
-                <div className="ms-image-container">
-                  <img 
-                    src={optimizeCloudinaryUrl(firstVariantImage, 500)} 
-                    alt={product.name} 
-                    className="ms-product-img" 
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <button 
-                    className={`ms-fav-btn ${inWishlist ? 'active' : ''}`} 
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      if (inWishlist) {
-                        dispatch(removeFromWishlist(product._id))
-                        toast.info("Removed from wishlist")
-                      } else {
-                        handleAddToWishlist(product)
-                      }
-                    }}
-                    style={{ color: inWishlist ? '#000' : '#6b7280' }}
-                  >
-                    <span 
-                      className="material-symbols-outlined" 
-                      style={{ fontVariationSettings: inWishlist ? "'FILL' 1" : "'FILL' 0" }}
+          <div className="ms-grid">
+            {products.map((product) => {
+              const firstVariantImage = product.vartiant?.[0]?.images?.[0] || product.image
+              const inWishlist = isProductInWishlist(product._id)
+
+              return (
+                <div
+                  className="ms-card"
+                  onClick={() => navigate("/user/productDetails", { state: { product: product } })}
+                  key={product._id || product.id}
+                >
+                  <div className="ms-image-container">
+                    <img
+                      src={optimizeCloudinaryUrl(firstVariantImage, 500)}
+                      alt={product.name}
+                      className="ms-product-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <button
+                      className={`ms-fav-btn ${inWishlist ? 'active' : ''}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        if (inWishlist) {
+                          dispatch(removeFromWishlist(product._id))
+                          toast.error("Removed from wishlist")
+                        } else {
+                          handleAddToWishlist(product)
+                        }
+                      }}
+                      style={{ color: inWishlist ? '#000' : '#6b7280' }}
                     >
-                      favorite
-                    </span>
-                  </button>
-                </div>
-                <div className="ms-card-body">
-                  <span className="ms-card-name">
-                    {typeof product.brand === 'object' ? product.brand?.name : product.brand} {product.name}
-                  </span>
-                  <span className="ms-card-category">
-                    {typeof product.category === 'object' ? product.category?.name : product.category}
-                  </span>
-                  
-                  <span className="ms-card-price"> ₹{product.offer && product.offer > 0 
-    ? Math.round(product.price - (product.price * product.offer) / 100) 
-    : product.price}</span>
-                  
-                  <div className="ms-rating">
-                    {(() => {
-                      const avg = Number(product.averageRating) || 0;
-                      const count = Array.isArray(product.reviews) ? product.reviews.length : (product.totalReviews || 0);
-                      const starCount = avg > 0 ? Math.min(5, Math.max(1, Math.round(avg))) : 5;
-                      const stars = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
-                      return (
-                        <>
-                          {stars} <span className="ms-reviews">({count})</span>
-                        </>
-                      );
-                    })()}
+                      <span
+                        className="material-symbols-outlined"
+                        style={{ fontVariationSettings: inWishlist ? "'FILL' 1" : "'FILL' 0" }}
+                      >
+                        favorite
+                      </span>
+                    </button>
                   </div>
-    
-                  <button 
-                    className="ms-cart-btn" 
-                    onClick={(e) => handleOpenCartModal(e, product)}
-                  >
-                    ADD TO CART
-                  </button>
+                  <div className="ms-card-body">
+                    <span className="ms-card-name">
+                      {typeof product.brand === 'object' ? product.brand?.name : product.brand} {product.name}
+                    </span>
+                    <span className="ms-card-category">
+                      {typeof product.category === 'object' ? product.category?.name : product.category}
+                    </span>
+
+                    <span className="ms-card-price"> ₹{product.offer && product.offer > 0
+                      ? Math.round(product.price - (product.price * product.offer) / 100)
+                      : product.price}</span>
+
+                    <div className="ms-rating">
+                      {(() => {
+                        const avg = Number(product.averageRating) || 0;
+                        const count = Array.isArray(product.reviews) ? product.reviews.length : (product.totalReviews || 0);
+                        const starCount = avg > 0 ? Math.min(5, Math.max(1, Math.round(avg))) : 5;
+                        const stars = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+                        return (
+                          <>
+                            {stars} <span className="ms-reviews">({count})</span>
+                          </>
+                        );
+                      })()}
+                    </div>
+
+                    <button
+                      className="ms-cart-btn"
+                      onClick={(e) => handleOpenCartModal(e, product)}
+                    >
+                      ADD TO CART
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
         )}
 
         {/* Pagination */}
         <div className="ms-pagination">
-          <button 
-            className="ms-page-btn" 
+          <button
+            className="ms-page-btn"
             onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
             disabled={currentPage === 1}
           >
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           </button>
-          
+
           <button className="ms-page-btn active">{currentPage}</button>
-          
-          <button 
-            className="ms-page-btn" 
+
+          <button
+            className="ms-page-btn"
             onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
             disabled={currentPage === totalPages}
           >
             <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
           </button>
         </div>
-
-        <div className="ms-section-divider"></div>
-
-        {/* The Process Section */}
-        <section className="ms-process-section">
-          <h2 className="ms-process-main-title">THE PROCESS</h2>
-          <div className="ms-process-grid">
-            {/* Item 1 */}
-            <div className="ms-process-item">
-              <div className="ms-process-icon">
-                <svg className="w-7 h-7 stroke-current" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24">
-                  <circle cx="12" cy="5" r="2"></circle>
-                  <path d="m12 7-6 13"></path>
-                  <path d="m12 7 6 13"></path>
-                  <path d="M8.5 15.5h7"></path>
-                </svg>
-              </div>
-              <h3>ARCHITECTURAL DESIGN</h3>
-              <p>Conceived through rigorous structural design principles, spatial ergonomics, and pure geometric proportions to create a distinctive contemporary silhouette.</p>
-            </div>
-
-            {/* Item 2 */}
-            <div className="ms-process-item md-border-left">
-              <div className="ms-process-icon">
-                <svg className="w-7 h-7 stroke-current" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24">
-                  <path d="M6 19h12"></path>
-                  <path d="M8 19v-2a3 3 0 0 1 3-3h2a3 3 0 0 1 3 3v2"></path>
-                  <circle cx="12" cy="9" r="2"></circle>
-                  <path d="m13.5 7.5 3-3"></path>
-                  <path d="m10.5 7.5-3-3"></path>
-                  <path d="M17 4.5h2"></path>
-                  <path d="M5 4.5h2"></path>
-                </svg>
-              </div>
-              <h3>DISCIPLINED CRAFTSMANSHIP</h3>
-              <p>Meticulously executed using high-grade, sustainable materials and precision stitching to guarantee long-lasting durability, refined finish, and exceptional comfort.</p>
-            </div>
-
-            {/* Item 3 */}
-            <div className="ms-process-item md-border-left">
-              <div className="ms-process-icon">
-                <svg className="w-7 h-7 stroke-current" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75" viewBox="0 0 24 24">
-                  <path d="M9 18h6"></path>
-                  <path d="M10 22h4"></path>
-                  <path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.5 4.5 3 6h8c1.5-1.5 3-3.5 3-6a7 7 0 0 0-7-7z"></path>
-                </svg>
-              </div>
-              <h3>URBAN INNOVATION</h3>
-              <p>Engineered specifically for dynamic city environments, seamlessly integrating adaptive sole support with forward-thinking aesthetics for effortless everyday wear.</p>
-            </div>
-          </div>
-        </section>
 
         {/* ================= COLOR & SIZE SELECTION MODAL ================= */}
         {selectedProductForCart && (
@@ -493,7 +439,7 @@ const handleConfirmAddToCart = async () => {
                 <h3 className="aep-modal-title">SELECT COLOR & SIZE</h3>
                 <button type="button" className="aep-icon-btn" onClick={handleCancelCartModal}>✕</button>
               </div>
-              
+
               <div className="aep-modal-body">
                 <p style={{ fontSize: '14px', fontWeight: '600', marginBottom: '16px', color: '#111827' }}>
                   {typeof selectedProductForCart.brand === 'object' ? selectedProductForCart.brand?.name : selectedProductForCart.brand} {selectedProductForCart.name}
@@ -510,7 +456,7 @@ const handleConfirmAddToCart = async () => {
                         key={idx}
                         onClick={() => {
                           setSelectedVariant(variant)
-                          setSelectedSize(null) 
+                          setSelectedSize(null)
                         }}
                         style={{
                           width: '35px',
@@ -577,9 +523,9 @@ const handleConfirmAddToCart = async () => {
                 <button type="button" className="aep-btn-secondary" onClick={handleCancelCartModal}>
                   Cancel
                 </button>
-                <button 
-                  type="button" 
-                  className="aep-save-btn" 
+                <button
+                  type="button"
+                  className="aep-save-btn"
                   onClick={handleConfirmAddToCart}
                   style={{ opacity: (!selectedVariant || !selectedSize) ? 0.6 : 1 }}
                   disabled={!selectedVariant || !selectedSize}

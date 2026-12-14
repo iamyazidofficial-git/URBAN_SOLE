@@ -27,7 +27,7 @@ const Wallet = () => {
       }
     } catch (error) {
       console.log(error);
-      setTransactions([]); 
+      setTransactions([]);
     }
   };
 
@@ -46,7 +46,7 @@ const Wallet = () => {
       setLoading(true);
 
       const orderRes = await axiosInstance.post(
-        "/user/wallet/createOrder", 
+        "/user/wallet/createOrder",
         { amount: Number(amount) }
       );
 
@@ -101,9 +101,9 @@ const Wallet = () => {
       };
 
       const rzp = new window.Razorpay(options);
-      
-      rzp.on('payment.failed', function (response){
-          toast.error("Payment Failed: " + response.error.description);
+
+      rzp.on('payment.failed', function (response) {
+        toast.error("Payment Failed: " + response.error.description);
       });
 
       rzp.open();
@@ -119,15 +119,17 @@ const Wallet = () => {
       {/* Navbar */}
       <Navbar />
 
-      {loading&&<Loader/>}
+      {loading && <Loader />}
 
-    <ToastContainer position="top-right" autoClose={3000} />
+      <ToastContainer position="top-right" autoClose={3000} />
+
+      <ToastContainer position="top-right" autoClose={3000} />
 
       {/* Main Content Area */}
       <main className="us-main-content">
         {/* Page Header */}
 
-          <h1 className="us-page-title" style={{marginLeft:500,marginBottom:50,fontSize:40}}>MY WALLET</h1>
+        <h1 className="us-page-title" style={{ marginLeft: 500, marginBottom: 50, fontSize: 40 }}>MY WALLET</h1>
 
         <div className="us-wallet-grid">
           {/* Left Column: Balance & Topup Form */}
@@ -141,7 +143,7 @@ const Wallet = () => {
 
             {/* Topup Form inside the card */}
             <form onSubmit={handleTopup} className="us-topup-form">
-            <input
+              <input
                 type="number"
                 placeholder="Enter Amount"
                 value={amount}
@@ -165,7 +167,7 @@ const Wallet = () => {
                 disabled={loading}
                 className="us-add-fund-btn"
               >
-                 ADD FUNDS
+                ADD FUNDS
               </button>
             </form>
           </section>
@@ -189,13 +191,13 @@ const Wallet = () => {
                   {transactions.length > 0 ? (
                     transactions.map((tx) => (
                       <tr key={tx._id} className="us-table-row">
-<td className="us-td-date">
-  {new Date(tx.createdAt).toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  })}
-</td>                        <td className="us-td-desc">
+                        <td className="us-td-date">
+                          {new Date(tx.createdAt).toLocaleDateString('en-GB', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric'
+                          })}
+                        </td>                        <td className="us-td-desc">
                           <div className="us-tx-main-text">{tx.description || tx.source}</div>
                           <div className="us-tx-sub-text">{tx.referenceId || "Wallet transaction"}</div>
                         </td>
@@ -221,7 +223,7 @@ const Wallet = () => {
         </div>
       </main>
 
-    <UserFooter/>
+      <UserFooter />
     </div>
   );
 };

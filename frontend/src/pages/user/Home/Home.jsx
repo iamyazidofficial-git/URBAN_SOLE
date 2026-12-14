@@ -3,8 +3,7 @@ import './Home.css';
 import Navbar from '../../../partials/navbar/Navbar.jsx';
 import UserFooter from '../../../partials/UserFooter/UserFooter';
 import { useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart, getCart } from '../../../redux/slices/cartSlice';
 import { addToWishlist, removeFromWishlist, fetchWishlist } from '../../../redux/slices/wishlistSlice';
@@ -145,7 +144,7 @@ const Home = () => {
 
     // 3. Apply client-side checks matching your backend rules
     if (quantityAlreadyInCart >= 5) {
-      toast.warn("Already have 5 quantity its maximum", {
+      toast.error("Already have 5 quantity its maximum", {
         position: "top-right",
         autoClose: 3000
       });
@@ -153,7 +152,7 @@ const Home = () => {
     }
 
     if (quantityAlreadyInCart >= currentStock) {
-      toast.warn(`Already have ${quantityAlreadyInCart} its maximum stock`, {
+      toast.error(`Already have ${quantityAlreadyInCart} its maximum stock`, {
         position: "top-right",
         autoClose: 3000
       });
@@ -179,7 +178,7 @@ const Home = () => {
       // Check if the createAsyncThunk was rejected or returned an error message from backend
       if (addToCart.rejected.match(resultAction)) {
         const errorMessage = resultAction.payload?.message || resultAction.payload || "Failed to add product to cart.";
-        toast.warn(errorMessage, { position: "top-right", autoClose: 3000 });
+        toast.error(errorMessage, { position: "top-right", autoClose: 3000 });
         return;
       }
 
@@ -212,7 +211,7 @@ const Home = () => {
     });
 
     if (isInCart) {
-      toast.warn("This product is already in your cart!", {
+      toast.error("This product is already in your cart!", {
         position: "top-right",
         autoClose: 3000
       });
@@ -243,7 +242,6 @@ const Home = () => {
   return (
     <div className="us-page-wrapper">
       <Navbar/>
-      <ToastContainer position="top-right" autoClose={3000} />
 
       <main className="us-main-content">
         {/* Hero / Banner Section */}
@@ -352,7 +350,7 @@ const Home = () => {
                           e.stopPropagation();
                           if (inWishlist) {
                             dispatch(removeFromWishlist(product._id));
-                            toast.info("Removed from wishlist");
+                            toast.error("Removed from wishlist");
                           } else {
                             handleAddToWishlist(product);
                           }
